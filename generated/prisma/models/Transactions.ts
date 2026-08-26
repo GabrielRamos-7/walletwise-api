@@ -36,6 +36,7 @@ export type TransactionsSumAggregateOutputType = {
 
 export type TransactionsMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   type: $Enums.TransactionType | null
   amount: runtime.Decimal | null
@@ -48,6 +49,7 @@ export type TransactionsMinAggregateOutputType = {
 
 export type TransactionsMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   type: $Enums.TransactionType | null
   amount: runtime.Decimal | null
@@ -60,6 +62,7 @@ export type TransactionsMaxAggregateOutputType = {
 
 export type TransactionsCountAggregateOutputType = {
   id: number
+  userId: number
   name: number
   type: number
   amount: number
@@ -82,6 +85,7 @@ export type TransactionsSumAggregateInputType = {
 
 export type TransactionsMinAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   amount?: true
@@ -94,6 +98,7 @@ export type TransactionsMinAggregateInputType = {
 
 export type TransactionsMaxAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   amount?: true
@@ -106,6 +111,7 @@ export type TransactionsMaxAggregateInputType = {
 
 export type TransactionsCountAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   amount?: true
@@ -205,6 +211,7 @@ export type TransactionsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type TransactionsGroupByOutputType = {
   id: string
+  userId: string
   name: string
   type: $Enums.TransactionType
   amount: runtime.Decimal
@@ -240,6 +247,7 @@ export type TransactionsWhereInput = {
   OR?: Prisma.TransactionsWhereInput[]
   NOT?: Prisma.TransactionsWhereInput | Prisma.TransactionsWhereInput[]
   id?: Prisma.StringFilter<"Transactions"> | string
+  userId?: Prisma.StringFilter<"Transactions"> | string
   name?: Prisma.StringFilter<"Transactions"> | string
   type?: Prisma.EnumTransactionTypeFilter<"Transactions"> | $Enums.TransactionType
   amount?: Prisma.DecimalFilter<"Transactions"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -248,10 +256,12 @@ export type TransactionsWhereInput = {
   date?: Prisma.DateTimeFilter<"Transactions"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
 }
 
 export type TransactionsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -260,6 +270,7 @@ export type TransactionsOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.userOrderByWithRelationInput
 }
 
 export type TransactionsWhereUniqueInput = Prisma.AtLeast<{
@@ -267,6 +278,7 @@ export type TransactionsWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.TransactionsWhereInput | Prisma.TransactionsWhereInput[]
   OR?: Prisma.TransactionsWhereInput[]
   NOT?: Prisma.TransactionsWhereInput | Prisma.TransactionsWhereInput[]
+  userId?: Prisma.StringFilter<"Transactions"> | string
   name?: Prisma.StringFilter<"Transactions"> | string
   type?: Prisma.EnumTransactionTypeFilter<"Transactions"> | $Enums.TransactionType
   amount?: Prisma.DecimalFilter<"Transactions"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -275,10 +287,12 @@ export type TransactionsWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"Transactions"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
 }, "id">
 
 export type TransactionsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -299,6 +313,7 @@ export type TransactionsScalarWhereWithAggregatesInput = {
   OR?: Prisma.TransactionsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.TransactionsScalarWhereWithAggregatesInput | Prisma.TransactionsScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Transactions"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Transactions"> | string
   name?: Prisma.StringWithAggregatesFilter<"Transactions"> | string
   type?: Prisma.EnumTransactionTypeWithAggregatesFilter<"Transactions"> | $Enums.TransactionType
   amount?: Prisma.DecimalWithAggregatesFilter<"Transactions"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -319,10 +334,12 @@ export type TransactionsCreateInput = {
   date: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutTransactionsInput
 }
 
 export type TransactionsUncheckedCreateInput = {
   id: string
+  userId: string
   name: string
   type: $Enums.TransactionType
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -343,10 +360,12 @@ export type TransactionsUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutTransactionsNestedInput
 }
 
 export type TransactionsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -359,6 +378,7 @@ export type TransactionsUncheckedUpdateInput = {
 
 export type TransactionsCreateManyInput = {
   id: string
+  userId: string
   name: string
   type: $Enums.TransactionType
   amount: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -383,6 +403,7 @@ export type TransactionsUpdateManyMutationInput = {
 
 export type TransactionsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -395,6 +416,7 @@ export type TransactionsUncheckedUpdateManyInput = {
 
 export type TransactionsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -411,6 +433,7 @@ export type TransactionsAvgOrderByAggregateInput = {
 
 export type TransactionsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -423,6 +446,7 @@ export type TransactionsMaxOrderByAggregateInput = {
 
 export type TransactionsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
@@ -435,6 +459,16 @@ export type TransactionsMinOrderByAggregateInput = {
 
 export type TransactionsSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+}
+
+export type TransactionsListRelationFilter = {
+  every?: Prisma.TransactionsWhereInput
+  some?: Prisma.TransactionsWhereInput
+  none?: Prisma.TransactionsWhereInput
+}
+
+export type TransactionsOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -465,10 +499,167 @@ export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
 
+export type TransactionsCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput> | Prisma.TransactionsCreateWithoutUserInput[] | Prisma.TransactionsUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TransactionsCreateOrConnectWithoutUserInput | Prisma.TransactionsCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.TransactionsCreateManyUserInputEnvelope
+  connect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+}
+
+export type TransactionsUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput> | Prisma.TransactionsCreateWithoutUserInput[] | Prisma.TransactionsUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TransactionsCreateOrConnectWithoutUserInput | Prisma.TransactionsCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.TransactionsCreateManyUserInputEnvelope
+  connect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+}
+
+export type TransactionsUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput> | Prisma.TransactionsCreateWithoutUserInput[] | Prisma.TransactionsUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TransactionsCreateOrConnectWithoutUserInput | Prisma.TransactionsCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.TransactionsUpsertWithWhereUniqueWithoutUserInput | Prisma.TransactionsUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.TransactionsCreateManyUserInputEnvelope
+  set?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  disconnect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  delete?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  connect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  update?: Prisma.TransactionsUpdateWithWhereUniqueWithoutUserInput | Prisma.TransactionsUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.TransactionsUpdateManyWithWhereWithoutUserInput | Prisma.TransactionsUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.TransactionsScalarWhereInput | Prisma.TransactionsScalarWhereInput[]
+}
+
+export type TransactionsUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput> | Prisma.TransactionsCreateWithoutUserInput[] | Prisma.TransactionsUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.TransactionsCreateOrConnectWithoutUserInput | Prisma.TransactionsCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.TransactionsUpsertWithWhereUniqueWithoutUserInput | Prisma.TransactionsUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.TransactionsCreateManyUserInputEnvelope
+  set?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  disconnect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  delete?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  connect?: Prisma.TransactionsWhereUniqueInput | Prisma.TransactionsWhereUniqueInput[]
+  update?: Prisma.TransactionsUpdateWithWhereUniqueWithoutUserInput | Prisma.TransactionsUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.TransactionsUpdateManyWithWhereWithoutUserInput | Prisma.TransactionsUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.TransactionsScalarWhereInput | Prisma.TransactionsScalarWhereInput[]
+}
+
+export type TransactionsCreateWithoutUserInput = {
+  id: string
+  name: string
+  type: $Enums.TransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category: $Enums.TransactionCategory
+  paymentoMethod: $Enums.PaymentMethod
+  date: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TransactionsUncheckedCreateWithoutUserInput = {
+  id: string
+  name: string
+  type: $Enums.TransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category: $Enums.TransactionCategory
+  paymentoMethod: $Enums.PaymentMethod
+  date: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TransactionsCreateOrConnectWithoutUserInput = {
+  where: Prisma.TransactionsWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput>
+}
+
+export type TransactionsCreateManyUserInputEnvelope = {
+  data: Prisma.TransactionsCreateManyUserInput | Prisma.TransactionsCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type TransactionsUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.TransactionsWhereUniqueInput
+  update: Prisma.XOR<Prisma.TransactionsUpdateWithoutUserInput, Prisma.TransactionsUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.TransactionsCreateWithoutUserInput, Prisma.TransactionsUncheckedCreateWithoutUserInput>
+}
+
+export type TransactionsUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.TransactionsWhereUniqueInput
+  data: Prisma.XOR<Prisma.TransactionsUpdateWithoutUserInput, Prisma.TransactionsUncheckedUpdateWithoutUserInput>
+}
+
+export type TransactionsUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.TransactionsScalarWhereInput
+  data: Prisma.XOR<Prisma.TransactionsUpdateManyMutationInput, Prisma.TransactionsUncheckedUpdateManyWithoutUserInput>
+}
+
+export type TransactionsScalarWhereInput = {
+  AND?: Prisma.TransactionsScalarWhereInput | Prisma.TransactionsScalarWhereInput[]
+  OR?: Prisma.TransactionsScalarWhereInput[]
+  NOT?: Prisma.TransactionsScalarWhereInput | Prisma.TransactionsScalarWhereInput[]
+  id?: Prisma.StringFilter<"Transactions"> | string
+  userId?: Prisma.StringFilter<"Transactions"> | string
+  name?: Prisma.StringFilter<"Transactions"> | string
+  type?: Prisma.EnumTransactionTypeFilter<"Transactions"> | $Enums.TransactionType
+  amount?: Prisma.DecimalFilter<"Transactions"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumTransactionCategoryFilter<"Transactions"> | $Enums.TransactionCategory
+  paymentoMethod?: Prisma.EnumPaymentMethodFilter<"Transactions"> | $Enums.PaymentMethod
+  date?: Prisma.DateTimeFilter<"Transactions"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Transactions"> | Date | string
+}
+
+export type TransactionsCreateManyUserInput = {
+  id: string
+  name: string
+  type: $Enums.TransactionType
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  category: $Enums.TransactionCategory
+  paymentoMethod: $Enums.PaymentMethod
+  date: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TransactionsUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumTransactionCategoryFieldUpdateOperationsInput | $Enums.TransactionCategory
+  paymentoMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TransactionsUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumTransactionCategoryFieldUpdateOperationsInput | $Enums.TransactionCategory
+  paymentoMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TransactionsUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  category?: Prisma.EnumTransactionCategoryFieldUpdateOperationsInput | $Enums.TransactionCategory
+  paymentoMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type TransactionsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   amount?: boolean
@@ -477,10 +668,12 @@ export type TransactionsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   date?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactions"]>
 
 export type TransactionsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   amount?: boolean
@@ -489,10 +682,12 @@ export type TransactionsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   date?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactions"]>
 
 export type TransactionsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   amount?: boolean
@@ -501,10 +696,12 @@ export type TransactionsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   date?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactions"]>
 
 export type TransactionsSelectScalar = {
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   amount?: boolean
@@ -515,13 +712,25 @@ export type TransactionsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TransactionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "amount" | "category" | "paymentoMethod" | "date" | "createdAt" | "updatedAt", ExtArgs["result"]["transactions"]>
+export type TransactionsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "type" | "amount" | "category" | "paymentoMethod" | "date" | "createdAt" | "updatedAt", ExtArgs["result"]["transactions"]>
+export type TransactionsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+}
+export type TransactionsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+}
+export type TransactionsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+}
 
 export type $TransactionsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Transactions"
-  objects: {}
+  objects: {
+    user: Prisma.$userPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string
     name: string
     type: $Enums.TransactionType
     amount: runtime.Decimal
@@ -924,6 +1133,7 @@ readonly fields: TransactionsFieldRefs;
  */
 export interface Prisma__TransactionsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -954,6 +1164,7 @@ export interface Prisma__TransactionsClient<T, Null = never, ExtArgs extends run
  */
 export interface TransactionsFieldRefs {
   readonly id: Prisma.FieldRef<"Transactions", 'String'>
+  readonly userId: Prisma.FieldRef<"Transactions", 'String'>
   readonly name: Prisma.FieldRef<"Transactions", 'String'>
   readonly type: Prisma.FieldRef<"Transactions", 'TransactionType'>
   readonly amount: Prisma.FieldRef<"Transactions", 'Decimal'>
@@ -979,6 +1190,10 @@ export type TransactionsFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
+  /**
    * Filter, which Transactions to fetch.
    */
   where: Prisma.TransactionsWhereUniqueInput
@@ -997,6 +1212,10 @@ export type TransactionsFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exte
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
+  /**
    * Filter, which Transactions to fetch.
    */
   where: Prisma.TransactionsWhereUniqueInput
@@ -1014,6 +1233,10 @@ export type TransactionsFindFirstArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
   /**
    * Filter, which Transactions to fetch.
    */
@@ -1063,6 +1286,10 @@ export type TransactionsFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exten
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
+  /**
    * Filter, which Transactions to fetch.
    */
   where?: Prisma.TransactionsWhereInput
@@ -1110,6 +1337,10 @@ export type TransactionsFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
   /**
    * Filter, which Transactions to fetch.
    */
@@ -1159,6 +1390,10 @@ export type TransactionsCreateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
+  /**
    * The data needed to create a Transactions.
    */
   data: Prisma.XOR<Prisma.TransactionsCreateInput, Prisma.TransactionsUncheckedCreateInput>
@@ -1192,6 +1427,10 @@ export type TransactionsCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.TransactionsCreateManyInput | Prisma.TransactionsCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1206,6 +1445,10 @@ export type TransactionsUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
   /**
    * The data needed to update a Transactions.
    */
@@ -1258,6 +1501,10 @@ export type TransactionsUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many Transactions to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1272,6 +1519,10 @@ export type TransactionsUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
   /**
    * The filter to search for the Transactions to update in case it exists.
    */
@@ -1298,6 +1549,10 @@ export type TransactionsDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
   /**
    * Filter which Transactions to delete.
    */
@@ -1330,4 +1585,8 @@ export type TransactionsDefaultArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the Transactions
    */
   omit?: Prisma.TransactionsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionsInclude<ExtArgs> | null
 }

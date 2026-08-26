@@ -47,6 +47,17 @@ export { Prisma }
  */
 export type Transactions = Prisma.TransactionsModel
 /**
+ * Model FinancialAccount
+ * Financial account owned by a user (checking, savings, card, ...).
+ * Named FinancialAccount because better-auth already owns `account`.
+ */
+export type FinancialAccount = Prisma.FinancialAccountModel
+/**
+ * Model Goals
+ * Savings goal a user is working towards.
+ */
+export type Goals = Prisma.GoalsModel
+/**
  * Model account
  * 
  */
