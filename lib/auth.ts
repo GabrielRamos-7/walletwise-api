@@ -1,16 +1,13 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-// If your Prisma file is located elsewhere, you can change the path
-import { PrismaClient } from "@generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { openAPI } from "better-auth/plugins";
+import { prisma } from "./prisma";
 import "dotenv/config"
 
-const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL,
-});
-
-const prisma = new PrismaClient({ adapter });
 export const auth = betterAuth({
+    // The auth endpoints are merged into this project's own OpenAPI document
+    // and served at /docs, so the plugin's built-in reference page is off.
+    plugins: [openAPI({ disableDefaultReference: true })],
     trustedOrigins: [process.env.FRONTEND_URL as string],
     emailAndPassword: {
     enabled: true,

@@ -1,0 +1,210 @@
+import { z } from "zod";
+import { createDocument } from "zod-openapi";
+import { auth } from "../lib/auth";
+import {
+    accountResponseSchema,
+    accountWireSchema,
+    goalResponseSchema,
+    goalWireSchema,
+    transactionResponseSchema,
+    transactionWireSchema,
+} from "./schemas";
+
+// `.meta({ id })` hoists the schema into components/schemas and makes every
+// use a $ref. Applied here rather than in the schema modules so the parsing
+// schemas stay free of documentation concerns.
+const errorSchema = z.object({ message: z.string() }).meta({ id: "Error" });
+
+const validationErrorSchema = z
+    .object({
+        message: z.string(),
+        issues: z.array(z.object({}).loose()),
+    })
+    .meta({ id: "ValidationError" });
+
+const json = <T extends z.ZodType>(schema: T) => ({
+    content: { "application/json": { schema } },
+});
+
+const unauthorized = {
+    description: "No valid session cookie",
+    ...json(errorSchema),
+};
+
+const badRequest = {
+    description: "Request failed zod validation",
+    ...json(validationErrorSchema),
+};
+
+const security = [{ sessionCookie: [] }];
+
+type Resource = {
+    /** Path prefix, e.g. "/api/transactions". */
+    base: string;
+    tag: string;
+    /** Lower-case noun used in generated summaries, e.g. "transaction". */
+    noun: string;
+    plural: string;
+    input: z.ZodType;
+    model: z.ZodType;
+    /** Extra note appended to the POST/PUT 404 description. */
+    notFound: string;
+};
+
+/**
+ * Emits the four CRUD operations for one resource. Every route in this API
+ * has the same shape - session-guarded, zod-validated, upsert on PUT - so the
+ * document is generated rather than written out three times.
+ */
+function crudPaths({ base, tag, noun, plural, input, model, notFound }: Resource) {
+    const notFoundResponse = { description: notFound, ...json(errorSchema) };
+    const body = json(input);
+    const idParam = { path: z.object({ id: z.uuid() }) };
+
+    return {
+        [base]: {
+            get: {
+                tags: [tag],
+                summary: `List the session user's ${plural}`,
+                security,
+                responses: {
+                    200: { description: `The user's ${plural}`, ...json(z.array(model)) },
+                    401: unauthorized,
+                },
+            },
+            post: {
+                tags: [tag],
+                summary: `Create a ${noun}`,
+                security,
+                requestBody: body,
+                responses: {
+                    201: { description: "Created", ...json(model) },
+                    400: badRequest,
+                    401: unauthorized,
+                    404: notFoundResponse,
+                },
+            },
+        },
+        [`${base}/{id}`]: {
+            put: {
+                tags: [tag],
+                summary: `Create or replace a ${noun} (upsert)`,
+                description:
+                    "Upserts by id: 200 when an existing row was replaced, 201 when a new one was created. An id owned by another user is rejected as 404.",
+                security,
+                requestParams: idParam,
+                requestBody: body,
+                responses: {
+                    200: { description: "Replaced", ...json(model) },
+                    201: { description: "Created", ...json(model) },
+                    400: badRequest,
+                    401: unauthorized,
+                    404: notFoundResponse,
+                },
+            },
+            delete: {
+                tags: [tag],
+                summary: `Delete a ${noun}`,
+                security,
+                requestParams: idParam,
+                responses: {
+                    204: { description: "Deleted" },
+                    400: badRequest,
+                    401: unauthorized,
+                    404: notFoundResponse,
+                },
+            },
+        },
+    };
+}
+
+const resources: Resource[] = [
+    {
+        base: "/api/transactions",
+        tag: "Transactions",
+        noun: "transaction",
+        plural: "transactions",
+        input: transactionWireSchema.meta({ id: "TransactionInput" }),
+        model: transactionResponseSchema.meta({ id: "Transaction" }),
+        notFound:
+            "Transaction or account not found, or owned by another user",
+    },
+    {
+        base: "/api/accounts",
+        tag: "Accounts",
+        noun: "account",
+        plural: "accounts",
+        input: accountWireSchema.meta({ id: "AccountInput" }),
+        model: accountResponseSchema.meta({ id: "Account" }),
+        notFound: "Account not found, or owned by another user",
+    },
+    {
+        base: "/api/goals",
+        tag: "Goals",
+        noun: "goal",
+        plural: "goals",
+        input: goalWireSchema.meta({ id: "GoalInput" }),
+        model: goalResponseSchema.meta({ id: "Goal" }),
+        notFound: "Goal not found, or owned by another user",
+    },
+];
+
+/**
+ * This project's routes, described from the same zod schemas the routes parse
+ * with, then merged with the spec better-auth generates for /api/auth/*.
+ */
+export async function buildOpenApiDocument(): Promise<Record<string, unknown>> {
+    const document = createDocument({
+        openapi: "3.1.0",
+        info: {
+            title: "Finance App API",
+            version: "1.0.0",
+            description:
+                "Financial management API. Every route outside /api/auth requires a better-auth session cookie.",
+        },
+        servers: [
+            { url: process.env.BETTER_AUTH_URL ?? "http://localhost:5000" },
+        ],
+        tags: [
+            { name: "Transactions", description: "Transaction CRUD" },
+            { name: "Accounts", description: "Financial account CRUD" },
+            { name: "Goals", description: "Savings goal CRUD" },
+            { name: "Auth", description: "better-auth endpoints" },
+        ],
+        components: {
+            securitySchemes: {
+                sessionCookie: {
+                    type: "apiKey",
+                    in: "cookie",
+                    name: "better-auth.session_token",
+                },
+            },
+        },
+        paths: Object.assign({}, ...resources.map(crudPaths)),
+    });
+
+    const authSpec = (await auth.api.generateOpenAPISchema()) as {
+        paths?: Record<string, unknown>;
+        components?: { schemas?: Record<string, unknown> };
+    };
+
+    // better-auth emits paths relative to its own base path.
+    const authPaths = Object.fromEntries(
+        Object.entries(authSpec.paths ?? {}).map(([path, item]) => [
+            `/api/auth${path}`,
+            item,
+        ])
+    );
+
+    return {
+        ...document,
+        components: {
+            ...document.components,
+            schemas: {
+                ...authSpec.components?.schemas,
+                ...document.components?.schemas,
+            },
+        },
+        paths: { ...authPaths, ...document.paths },
+    };
+}

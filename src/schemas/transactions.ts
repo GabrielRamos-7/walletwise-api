@@ -1,0 +1,79 @@
+import { date, string, z } from "zod";
+import {
+    PaymentMethod,
+    TransactionCategory,
+    TransactionType,
+} from "@generated/prisma/enums";
+import { persistedFields, positiveMoney, wireDate, wireMoney } from "./common";
+
+/**
+ * Enums are built from the Prisma-generated const objects, so adding a value
+ * to schema.prisma flows through to validation without a second edit here.
+ */
+export const transactionTypeSchema = z.enum(TransactionType);
+export const transactionCategorySchema = z.enum(TransactionCategory);
+export const paymentMethodSchema = z.enum(PaymentMethod);
+
+/**
+ * The wire shape: exactly what a client sends, expressed without coercion or
+ * transforms so it can be rendered into the OpenAPI document. This is the
+ * documentation source of truth - never parse with it directly.
+ */
+export const transactionWireSchema = z.object({
+    accountId: z.uuid("accountId must be a valid uuid"),
+    name: z.string().trim().min(1, "name is required").max(120),
+    type: transactionTypeSchema,
+    amount: wireMoney,
+    category: transactionCategorySchema,
+    paymentMethod: paymentMethodSchema,
+    date: wireDate,
+});
+
+/**
+ * The parsing schema, derived from the wire shape so the field list can only
+ * ever be declared once. Only the fields needing coercion are replaced.
+ */
+export const transactionBodySchema = transactionWireSchema.extend({
+    amount: positiveMoney,
+    date: z.coerce.date(),
+});
+
+export type TransactionBody = z.infer<typeof transactionBodySchema>;
+
+/** The persisted shape as it goes over the wire: Decimal serialises to a
+ *  string and the DateTime columns to ISO strings. */
+export const transactionResponseSchema = transactionWireSchema.extend({
+    ...persistedFields,
+    amount: z.string().meta({
+        description: "DECIMAL(10,2) serialised as a string.",
+        examples: ["42.5"],
+    }),
+});
+
+export const transactionQuerySchema = z
+    .object({
+        month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+        financialAccountName: z.string().optional(),
+        monthsBack: z.coerce.number().int().min(1).max(12).default(1),
+        rangeStartDate: z.iso.date().optional(),
+        rangeEndDate: z.iso.date().optional(),
+    })
+    .refine(
+        (query) =>
+            Boolean(query.rangeStartDate) === Boolean(query.rangeEndDate),
+        {
+            message:
+                "rangeStartDate and rangeEndDate must be provided together",
+            path: ["rangeEndDate"],
+        }
+    )
+    .refine(
+        (query) =>
+            !query.rangeStartDate ||
+            !query.rangeEndDate ||
+            query.rangeStartDate <= query.rangeEndDate,
+        {
+            message: "rangeStartDate must not be after rangeEndDate",
+            path: ["rangeStartDate"],
+        }
+    );

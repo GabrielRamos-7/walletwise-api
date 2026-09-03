@@ -13,3 +13,18 @@ export class NotFoundError extends AppError {
         super(message, 404);
     }
 }
+
+export class UnauthorizedError extends AppError {
+    constructor(message = "Authentication required") {
+        super(message, 401);
+    }
+}
+
+export class ValidationError extends AppError {
+    issues: unknown;
+
+    constructor(issues: unknown, message = "Invalid request") {
+        super(message, 400);
+        this.issues = issues;
+    }
+}

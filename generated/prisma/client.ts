@@ -32,7 +32,7 @@ export * from "./enums"
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
  * // Fetch zero or more Transactions
- * const transactions = await prisma.transactions.findMany()
+ * const transactions = await prisma.transaction.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -42,10 +42,10 @@ export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts exten
 export { Prisma }
 
 /**
- * Model Transactions
- * 
+ * Model Transaction
+ * A single movement of money on one of the user's accounts.
  */
-export type Transactions = Prisma.TransactionsModel
+export type Transaction = Prisma.TransactionModel
 /**
  * Model FinancialAccount
  * Financial account owned by a user (checking, savings, card, ...).

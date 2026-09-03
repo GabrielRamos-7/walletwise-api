@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../errors";
+import { AppError, ValidationError } from "../errors";
 
 export function errorHandler(
     err: unknown,
@@ -7,6 +7,14 @@ export function errorHandler(
     res: Response,
     _next: NextFunction
 ) {
+    if (err instanceof ValidationError) {
+        res.status(err.statusCode).json({
+            message: err.message,
+            issues: err.issues,
+        });
+        return;
+    }
+
     if (err instanceof AppError) {
         res.status(err.statusCode).json({ message: err.message });
         return;

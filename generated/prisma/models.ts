@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/Transactions'
+export type * from './models/Transaction'
 export type * from './models/FinancialAccount'
 export type * from './models/Goals'
 export type * from './models/account'

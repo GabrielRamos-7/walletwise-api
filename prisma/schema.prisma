@@ -7,20 +7,24 @@ datasource db {
   provider = "postgresql"
 }
 
-model Transactions {
-  id             String              @id
-  userId         String
-  name           String
-  type           TransactionType
-  amount         Decimal             @db.Decimal(10, 2)
-  category       TransactionCategory
-  paymentoMethod PaymentMethod
-  date           DateTime
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @default(now())
-  user           user                @relation(fields: [userId], references: [id], onDelete: Cascade)
+/// A single movement of money on one of the user's accounts.
+model Transaction {
+  id            String              @id @default(uuid())
+  userId        String
+  accountId     String
+  name          String
+  type          TransactionType
+  amount        Decimal             @db.Decimal(10, 2)
+  category      TransactionCategory
+  paymentMethod PaymentMethod
+  date          DateTime
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  user          user                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account       FinancialAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([accountId])
 }
 
 /// Financial account owned by a user (checking, savings, card, ...).
@@ -35,6 +39,8 @@ model FinancialAccount {
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   user        user        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  transactions Transaction[]
 
   @@index([userId])
   @@map("financial_account")
@@ -70,6 +76,7 @@ enum PaymentMethod {
   CREDIT_CARD
   DEBIT_CARD
   BANK_TRANSFER
+  BOLETO 
 }
 
 enum TransactionCategory {
@@ -155,7 +162,6 @@ model session {
   userAgent String?
   userId    String
   user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@index([userId])
 }
 
@@ -172,7 +178,7 @@ model user {
 
   financialAccounts FinancialAccount[]
   goals             Goals[]
-  transactions      Transactions[]
+  transactions      Transaction[]
 }
 
 model verification {

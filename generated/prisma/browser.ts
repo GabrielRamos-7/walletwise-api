@@ -18,10 +18,10 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
- * Model Transactions
- * 
+ * Model Transaction
+ * A single movement of money on one of the user's accounts.
  */
-export type Transactions = Prisma.TransactionsModel
+export type Transaction = Prisma.TransactionModel
 /**
  * Model FinancialAccount
  * Financial account owned by a user (checking, savings, card, ...).
