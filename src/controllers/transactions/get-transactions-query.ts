@@ -138,6 +138,7 @@ export async function getTransactionsQuery(query: input, userId:string){
         // the client needs it to render an inflow differently from an outflow.
         transactions: transactions.map(transaction =>({
             id: transaction.id,
+            accountId: transaction.accountId,
             name: transaction.name,
             type: transaction.type,
             amount: transaction.amount,
