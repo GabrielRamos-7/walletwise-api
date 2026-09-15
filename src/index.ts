@@ -9,6 +9,7 @@ import { accountsRoutes } from "./routes/accounts/accounts";
 import { goalsRoutes } from "./routes/goals/goals";
 import { errorHandler } from "./middleware/errorHandler";
 import { buildOpenApiDocument } from "./openapi";
+import { dashboardRoute } from "./routes/dashboard/dashboard-route";
 
 const app = express();
 
@@ -53,6 +54,7 @@ if (process.env.NODE_ENV !== "production") {
 app.use("/api/transactions", transactionsRoutes);
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/goals", goalsRoutes);
+app.use("/api/dashboard", dashboardRoute)
 
 
 // Error Middleware

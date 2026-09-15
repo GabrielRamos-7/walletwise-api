@@ -77,3 +77,56 @@ export const transactionQuerySchema = z
             path: ["rangeStartDate"],
         }
     );
+
+export const dashboardQuerySchema = z
+    .object({
+        monthCategoryChart: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+        monthLineChart: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+        accountId: z.uuid().optional(),
+        rangeType: z.enum(["MONTHLY", "DAILY"]).default("MONTHLY"),
+        lineRangeStartDate: z.iso.date().optional(),
+        lineRangeEndDate: z.iso.date().optional(),
+        categoryRangeStartDate: z.iso.date().optional(),
+        categoryRangeEndDate: z.iso.date().optional(),
+    })
+    .refine(
+        (query) =>
+            Boolean(query.lineRangeStartDate) ===
+            Boolean(query.lineRangeEndDate),
+        {
+            message:
+                "lineRangeStartDate and lineRangeEndDate must be provided together",
+            path: ["lineRangeEndDate"],
+        }
+    )
+    .refine(
+        (query) =>
+            !query.lineRangeStartDate ||
+            !query.lineRangeEndDate ||
+            query.lineRangeStartDate <= query.lineRangeEndDate,
+        {
+            message: "lineRangeStartDate must not be after lineRangeEndDate",
+            path: ["lineRangeStartDate"],
+        }
+    )
+    .refine(
+        (query) =>
+            Boolean(query.categoryRangeStartDate) ===
+            Boolean(query.categoryRangeEndDate),
+        {
+            message:
+                "categoryRangeStartDate and categoryRangeEndDate must be provided together",
+            path: ["categoryRangeEndDate"],
+        }
+    )
+    .refine(
+        (query) =>
+            !query.categoryRangeStartDate ||
+            !query.categoryRangeEndDate ||
+            query.categoryRangeStartDate <= query.categoryRangeEndDate,
+        {
+            message:
+                "categoryRangeStartDate must not be after categoryRangeEndDate",
+            path: ["categoryRangeStartDate"],
+        }
+    );

@@ -29,20 +29,13 @@ export async function getTransactionsQuery(query: input, userId:string){
     let endDate = new Date(year, monthNumber, 1)
     if (rangeStartDate && rangeEndDate){
         startDate = parseLocalDate(rangeStartDate)
-        // The window is compared with `lt`, so shift a day to make the
-        // caller's end date inclusive.
         endDate = parseLocalDate(rangeEndDate, 1)
     }
 
     const previousStartDate = new Date(year, monthNumber -2, 1)
     const previousEndDate = new Date(year,monthNumber - 1, 1)
 
-    /**
-     * The baseline is always the single month before `month`, so it is only a
-     * like-for-like comparison when the window is exactly the selected month.
-     * A custom range or a multi-month window has no matching baseline, so the
-     * comparison is skipped and the query is not run at all.
-     */
+   
     const comparesToPreviousMonth =
         !rangeStartDate && !rangeEndDate && monthsBack === 1
 
