@@ -5,6 +5,7 @@ import type { TransactionBody } from "../../schemas";
 import {
     applyBalanceDelta,
     assertAccountOwned,
+    assertGoalOwned,
     balanceDelta,
 } from "../shared/shared";
 
@@ -18,6 +19,7 @@ export function listTransactions(userId: string) {
 export async function createTransaction(input: TransactionBody, userId: string) {
     return prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
+        if (input.goalId) await assertGoalOwned(input.goalId, userId, tx);
 
         const transaction = await tx.transaction.create({
             data: { ...input, userId },
@@ -40,6 +42,7 @@ export async function upsertTransaction(
 ) {
     return prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
+        if (input.goalId) await assertGoalOwned(input.goalId, userId, tx);
         const existing = await tx.transaction.findUnique({
             where: { id },
             select: {

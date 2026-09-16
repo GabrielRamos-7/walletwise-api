@@ -3,12 +3,8 @@ import { NotFoundError } from "../../errors";
 import type { GoalBody } from "../../schemas";
 import { assertUpsertAllowed } from "../shared/shared";
 
-export function listGoals(userId: string) {
-    return prisma.goals.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-    });
-}
+// Reading goals lives in ./get-goals.ts - both GETs derive the same schedule
+// figures, so they share their helpers rather than this file's write paths.
 
 export function createGoal(input: GoalBody, userId: string) {
     return prisma.goals.create({

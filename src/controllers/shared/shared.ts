@@ -29,6 +29,24 @@ export async function assertAccountOwned(
 }
 
 /**
+ * Same guard for the optional goal link: a transaction must not be able to
+ * point at a goal belonging to somebody else. Only called when a goalId was
+ * actually supplied - the relation is optional.
+ */
+export async function assertGoalOwned(
+    goalId: string,
+    userId: string,
+    db: DbClient = prisma
+) {
+    const goal = await db.goals.findFirst({
+        where: { id: goalId, userId },
+        select: { id: true },
+    });
+
+    if (!goal) throw new NotFoundError("Goal not found");
+}
+
+/**
  * How one transaction moves its account's balance.
  *
  * INVESTMENT is deliberately neutral: the dashboard's income/expense/total

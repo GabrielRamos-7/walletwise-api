@@ -28,7 +28,8 @@ export const TransactionCategory = {
   UTILITY: 'UTILITY',
   SALARY: 'SALARY',
   EDUCATION: 'EDUCATION',
-  OTHER: 'OTHER'
+  OTHER: 'OTHER',
+  GOALS: 'GOALS'
 } as const
 
 export type TransactionCategory = (typeof TransactionCategory)[keyof typeof TransactionCategory]

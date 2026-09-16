@@ -86,6 +86,7 @@ export const TransactionScalarFieldEnum = {
   category: 'category',
   paymentMethod: 'paymentMethod',
   date: 'date',
+  goalId: 'goalId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

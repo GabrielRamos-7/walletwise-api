@@ -4,9 +4,9 @@ import { parseId, parseWith, requireUserId } from "../helpers";
 import {
     createGoal,
     deleteGoal,
-    listGoals,
     upsertGoal,
 } from "../../controllers/goals/goals";
+import { getGoalById, getGoals } from "../../controllers/goals/get-goals";
 
 export const goalsRoutes = Router();
 
@@ -14,7 +14,18 @@ goalsRoutes.get("/", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
 
-        res.json(await listGoals(userId));
+        res.json(await getGoals(userId));
+    } catch (error) {
+        next(error);
+    }
+});
+
+goalsRoutes.get("/:id", async (req, res, next) => {
+    try {
+        const userId = await requireUserId(req);
+        const id = parseId(req);
+
+        res.json(await getGoalById(id, userId));
     } catch (error) {
         next(error);
     }

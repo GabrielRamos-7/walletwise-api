@@ -18,13 +18,16 @@ model Transaction {
   category      TransactionCategory
   paymentMethod PaymentMethod
   date          DateTime
+  goalId        String?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   user          user                @relation(fields: [userId], references: [id], onDelete: Cascade)
   account       FinancialAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  goal          Goals?              @relation(fields: [goalId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([accountId])
+  @@index([goalId])
 }
 
 /// Financial account owned by a user (checking, savings, card, ...).
@@ -59,6 +62,8 @@ model Goals {
   updatedAt     DateTime   @updatedAt
   user          user       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  transactions  Transaction[]
+
   @@index([userId])
   @@map("goals")
 }
@@ -88,6 +93,10 @@ enum TransactionCategory {
   SALARY
   EDUCATION
   OTHER
+  /// Displayed as "Metas". Appended last on purpose: ALTER TYPE ... ADD VALUE
+  /// appends in Postgres, and the frontend colours categories by their index
+  /// in this enum, so inserting mid-list would re-colour existing ones.
+  GOALS
 }
 
 enum TransactionType {

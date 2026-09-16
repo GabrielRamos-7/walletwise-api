@@ -7,6 +7,7 @@ import {
     wireDate,
     wireMoney,
 } from "./common";
+import { transactionResponseSchema } from "./transactions";
 
 export const goalStatusSchema = z.enum(GoalStatus);
 
@@ -47,4 +48,76 @@ export const goalResponseSchema = goalWireSchema.extend({
     }),
     currentAmount: z.string().meta({ examples: ["2500.00"] }),
     status: goalStatusSchema,
+});
+
+/** Months while there is a month or more to run, weeks below that. */
+export const goalTimeLeftSchema = z
+    .object({
+        unit: z.enum(["MONTHS", "WEEKS"]),
+        value: z.number().int(),
+        days: z
+            .number()
+            .int()
+            .meta({ description: "Exact days left; negative once overdue." }),
+        overdue: z.boolean(),
+    })
+    .meta({ description: "Null when the goal has no deadline." });
+
+const contributionAmount = z.string().nullable().meta({
+    description:
+        "DECIMAL serialised as a string, or null when the goal has no deadline to schedule against.",
+    examples: ["625.00"],
+});
+
+/** What GET /api/goals returns for each goal. */
+export const goalSummaryResponseSchema = goalResponseSchema.extend({
+    timeLeft: goalTimeLeftSchema.nullable(),
+    requiredMonthlyContribution: contributionAmount.meta({
+        description:
+            "What is still outstanding, spread over the months that remain.",
+    }),
+    requiredWeeklyContribution: contributionAmount.meta({
+        description:
+            "What is still outstanding, spread over the weeks that remain.",
+    }),
+    plannedMonthlyContribution: contributionAmount.meta({
+        description:
+            "The original schedule: the full target spread over the whole life of the goal.",
+    }),
+    expectedContributionToDate: contributionAmount.meta({
+        description:
+            "What the user should have contributed by the end of the current month, at the planned monthly pace, counting every month since the goal was created.",
+    }),
+});
+
+/** What GET /api/goals/{id} adds on top of the summary. */
+export const goalDetailResponseSchema = goalSummaryResponseSchema.extend({
+    remainingAmount: z.string().meta({
+        description: "Target minus current, floored at zero.",
+        examples: ["7500.00"],
+    }),
+    completionPercentage: z.number().meta({
+        description:
+            "currentAmount / targetAmount as a percentage. Not capped - an overfunded goal reports above 100.",
+        examples: [25],
+    }),
+    recentTransactions: z
+        .array(
+            // Exactly the columns the controller selects - no userId or
+            // timestamps, and no goalId since it is implied by the route.
+            transactionResponseSchema.pick({
+                id: true,
+                accountId: true,
+                name: true,
+                type: true,
+                amount: true,
+                category: true,
+                paymentMethod: true,
+                date: true,
+            })
+        )
+        .meta({
+            description:
+                "The 5 most recent transactions linked to this goal, newest first.",
+        }),
 });

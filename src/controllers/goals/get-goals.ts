@@ -1,0 +1,185 @@
+import { prisma } from "../../../lib/prisma";
+import { Prisma } from "@generated/prisma/client";
+import { NotFoundError } from "../../errors";
+
+const { Decimal } = Prisma;
+type Decimal = Prisma.Decimal;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DAYS_PER_WEEK = 7;
+
+
+const RECENT_TRANSACTION_COUNT = 5;
+
+type GoalRow = {
+    targetAmount: Decimal;
+    currentAmount: Decimal;
+    deadline: Date | null;
+    createdAt: Date;
+};
+
+export type TimeLeft = {
+    unit: "MONTHS" | "WEEKS";
+    value: number;
+    days: number;
+    overdue: boolean;
+};
+
+
+function wholeMonthsBetween(from: Date, to: Date): number {
+    const months =
+        (to.getFullYear() - from.getFullYear()) * 12 +
+        (to.getMonth() - from.getMonth());
+
+    // A part month does not count: 31 Jan -> 28 Feb is zero whole months.
+    return to.getDate() < from.getDate() ? months - 1 : months;
+}
+
+/** Days remaining, rounded up so a deadline later today still reads as 1. */
+function daysBetween(from: Date, to: Date): number {
+    return Math.ceil((to.getTime() - from.getTime()) / DAY_MS);
+}
+
+/**
+ * Contributions round up. Rounding a required instalment down would leave the
+ * goal a few cents short of its target at the end of the schedule.
+ */
+function asMoney(value: Decimal): Decimal {
+    return value.toDecimalPlaces(2, Decimal.ROUND_UP);
+}
+
+/** Never negative: an overfunded goal needs nothing further, not a refund. */
+function remainingAmount(goal: GoalRow): Decimal {
+    const outstanding = new Decimal(goal.targetAmount).minus(
+        goal.currentAmount
+    );
+
+    return outstanding.isNegative() ? new Decimal(0) : outstanding;
+}
+
+
+function timeLeft(deadline: Date | null, now: Date): TimeLeft | null {
+    if (!deadline) return null;
+
+    const days = daysBetween(now, deadline);
+
+    if (days <= 0) return { unit: "WEEKS", value: 0, days, overdue: true };
+
+    const months = wholeMonthsBetween(now, deadline);
+
+    return months >= 1
+        ? { unit: "MONTHS", value: months, days, overdue: false }
+        : {
+              unit: "WEEKS",
+              value: Math.ceil(days / DAYS_PER_WEEK),
+              days,
+              overdue: false,
+          };
+}
+
+
+function contributions(goal: GoalRow, now: Date) {
+    if (!goal.deadline) {
+        return {
+            requiredMonthlyContribution: null,
+            requiredWeeklyContribution: null,
+            plannedMonthlyContribution: null,
+            expectedContributionToDate: null,
+        };
+    }
+
+    const remaining = remainingAmount(goal);
+
+    // Floored at one period: a goal due this month - or already overdue -
+    // needs the whole remainder now, and must not divide by zero.
+    const monthsLeft = Math.max(1, wholeMonthsBetween(now, goal.deadline));
+    const weeksLeft = Math.max(
+        1,
+        Math.ceil(daysBetween(now, goal.deadline) / DAYS_PER_WEEK)
+    );
+
+    const totalMonths = Math.max(
+        1,
+        wholeMonthsBetween(goal.createdAt, goal.deadline)
+    );
+    const plannedMonthly = new Decimal(goal.targetAmount).dividedBy(
+        totalMonths
+    );
+
+    const monthsElapsed = Math.min(
+        totalMonths,
+        Math.max(1, wholeMonthsBetween(goal.createdAt, now) + 1)
+    );
+
+    return {
+        requiredMonthlyContribution: asMoney(remaining.dividedBy(monthsLeft)),
+        requiredWeeklyContribution: asMoney(remaining.dividedBy(weeksLeft)),
+        plannedMonthlyContribution: asMoney(plannedMonthly),
+        expectedContributionToDate: asMoney(
+            plannedMonthly.times(monthsElapsed)
+        ),
+    };
+}
+
+/** The goal row plus everything derived from it that both endpoints return. */
+function summarise<T extends GoalRow>(goal: T, now: Date) {
+    return {
+        ...goal,
+        timeLeft: timeLeft(goal.deadline, now),
+        ...contributions(goal, now),
+    };
+}
+
+export async function getGoals(userId: string) {
+    const goals = await prisma.goals.findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+    });
+
+    // One clock for the whole list, so every row is measured from the same
+    // instant and two goals with the same deadline can't disagree.
+    const now = new Date();
+
+    return goals.map((goal) => summarise(goal, now));
+}
+
+export async function getGoalById(id: string, userId: string) {
+    const goal = await prisma.goals.findFirst({ where: { id, userId } });
+
+    if (!goal) throw new NotFoundError("Goal not found");
+
+    const recentTransactions = await prisma.transaction.findMany({
+        where: { goalId: id, userId },
+        orderBy: { date: "desc" },
+        take: RECENT_TRANSACTION_COUNT,
+        select: {
+            id: true,
+            accountId: true,
+            name: true,
+            type: true,
+            amount: true,
+            category: true,
+            paymentMethod: true,
+            date: true,
+        },
+    });
+
+    const now = new Date();
+    const target = new Decimal(goal.targetAmount);
+
+   
+    const completionPercentage = target.isZero()
+        ? 0
+        : new Decimal(goal.currentAmount)
+              .dividedBy(target)
+              .times(100)
+              .toDecimalPlaces(2)
+              .toNumber();
+
+    return {
+        ...summarise(goal, now),
+        remainingAmount: remainingAmount(goal),
+        completionPercentage,
+        recentTransactions,
+    };
+}

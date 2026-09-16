@@ -4,7 +4,9 @@ import { auth } from "../lib/auth";
 import {
     accountResponseSchema,
     accountWireSchema,
+    goalDetailResponseSchema,
     goalResponseSchema,
+    goalSummaryResponseSchema,
     goalWireSchema,
     transactionResponseSchema,
     transactionWireSchema,
@@ -49,6 +51,10 @@ type Resource = {
     model: z.ZodType;
     /** Extra note appended to the POST/PUT 404 description. */
     notFound: string;
+    /** What GET on the collection returns, when it is richer than `model`. */
+    listModel?: z.ZodType;
+    /** Adds GET /{id}, for resources that expose a detail view. */
+    detailModel?: z.ZodType;
 };
 
 /**
@@ -56,7 +62,17 @@ type Resource = {
  * has the same shape - session-guarded, zod-validated, upsert on PUT - so the
  * document is generated rather than written out three times.
  */
-function crudPaths({ base, tag, noun, plural, input, model, notFound }: Resource) {
+function crudPaths({
+    base,
+    tag,
+    noun,
+    plural,
+    input,
+    model,
+    notFound,
+    listModel,
+    detailModel,
+}: Resource) {
     const notFoundResponse = { description: notFound, ...json(errorSchema) };
     const body = json(input);
     const idParam = { path: z.object({ id: z.uuid() }) };
@@ -68,7 +84,10 @@ function crudPaths({ base, tag, noun, plural, input, model, notFound }: Resource
                 summary: `List the session user's ${plural}`,
                 security,
                 responses: {
-                    200: { description: `The user's ${plural}`, ...json(z.array(model)) },
+                    200: {
+                        description: `The user's ${plural}`,
+                        ...json(z.array(listModel ?? model)),
+                    },
                     401: unauthorized,
                 },
             },
@@ -86,6 +105,20 @@ function crudPaths({ base, tag, noun, plural, input, model, notFound }: Resource
             },
         },
         [`${base}/{id}`]: {
+            ...(detailModel && {
+                get: {
+                    tags: [tag],
+                    summary: `Fetch one ${noun}`,
+                    security,
+                    requestParams: idParam,
+                    responses: {
+                        200: { description: `The ${noun}`, ...json(detailModel) },
+                        400: badRequest,
+                        401: unauthorized,
+                        404: notFoundResponse,
+                    },
+                },
+            }),
             put: {
                 tags: [tag],
                 summary: `Create or replace a ${noun} (upsert)`,
@@ -146,6 +179,9 @@ const resources: Resource[] = [
         input: goalWireSchema.meta({ id: "GoalInput" }),
         model: goalResponseSchema.meta({ id: "Goal" }),
         notFound: "Goal not found, or owned by another user",
+        // Both GETs derive the contribution schedule on top of the stored row.
+        listModel: goalSummaryResponseSchema.meta({ id: "GoalSummary" }),
+        detailModel: goalDetailResponseSchema.meta({ id: "GoalDetail" }),
     },
 ];
 

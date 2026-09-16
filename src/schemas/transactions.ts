@@ -27,6 +27,13 @@ export const transactionWireSchema = z.object({
     category: transactionCategorySchema,
     paymentMethod: paymentMethodSchema,
     date: wireDate,
+    goalId: z
+        .uuid("goalId must be a valid uuid")
+        .nullish()
+        .meta({
+            description:
+                "Optional: links this transaction to a savings goal as a contribution towards it.",
+        }),
 });
 
 /**
@@ -36,6 +43,12 @@ export const transactionWireSchema = z.object({
 export const transactionBodySchema = transactionWireSchema.extend({
     amount: positiveMoney,
     date: z.coerce.date(),
+    // Resolved to a concrete null so `exactOptionalPropertyTypes` will let it
+    // through to Prisma, the same way goalBodySchema handles its optionals.
+    goalId: z
+        .uuid()
+        .nullish()
+        .transform((value) => value ?? null),
 });
 
 export type TransactionBody = z.infer<typeof transactionBodySchema>;

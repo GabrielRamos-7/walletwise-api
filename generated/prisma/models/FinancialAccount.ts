@@ -458,10 +458,6 @@ export type EnumAccountTypeFieldUpdateOperationsInput = {
   set?: $Enums.AccountType
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type FinancialAccountCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.FinancialAccountCreateWithoutUserInput, Prisma.FinancialAccountUncheckedCreateWithoutUserInput> | Prisma.FinancialAccountCreateWithoutUserInput[] | Prisma.FinancialAccountUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.FinancialAccountCreateOrConnectWithoutUserInput | Prisma.FinancialAccountCreateOrConnectWithoutUserInput[]
