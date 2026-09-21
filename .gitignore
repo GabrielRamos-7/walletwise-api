@@ -16,3 +16,7 @@ CLAUDE.md
 /coverage
 
 tasks
+
+# local-only seed/cleanup scripts - write against whatever data you want,
+# never shared or reviewed
+/prisma/seeds

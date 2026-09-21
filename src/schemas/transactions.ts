@@ -21,6 +21,13 @@ export const paymentMethodSchema = z.enum(PaymentMethod);
  */
 export const transactionWireSchema = z.object({
     accountId: z.uuid("accountId must be a valid uuid"),
+    receivingAccountId: z
+        .uuid("receivingAccountId must be a valid uuid")
+        .nullish()
+        .meta({
+            description:
+                "Optional: links this transaction to another account, e.g. for transfers.",
+        }),
     name: z.string().trim().min(1, "name is required").max(120),
     type: transactionTypeSchema,
     amount: wireMoney,

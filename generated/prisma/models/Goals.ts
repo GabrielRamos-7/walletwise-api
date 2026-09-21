@@ -28,20 +28,23 @@ export type AggregateGoals = {
 
 export type GoalsAvgAggregateOutputType = {
   targetAmount: runtime.Decimal | null
-  currentAmount: runtime.Decimal | null
+  initialAmount: runtime.Decimal | null
 }
 
 export type GoalsSumAggregateOutputType = {
   targetAmount: runtime.Decimal | null
-  currentAmount: runtime.Decimal | null
+  initialAmount: runtime.Decimal | null
 }
 
 export type GoalsMinAggregateOutputType = {
   id: string | null
   userId: string | null
   name: string | null
+  description: string | null
+  icon: string | null
+  color: string | null
   targetAmount: runtime.Decimal | null
-  currentAmount: runtime.Decimal | null
+  initialAmount: runtime.Decimal | null
   deadline: Date | null
   status: $Enums.GoalStatus | null
   createdAt: Date | null
@@ -52,8 +55,11 @@ export type GoalsMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   name: string | null
+  description: string | null
+  icon: string | null
+  color: string | null
   targetAmount: runtime.Decimal | null
-  currentAmount: runtime.Decimal | null
+  initialAmount: runtime.Decimal | null
   deadline: Date | null
   status: $Enums.GoalStatus | null
   createdAt: Date | null
@@ -64,8 +70,11 @@ export type GoalsCountAggregateOutputType = {
   id: number
   userId: number
   name: number
+  description: number
+  icon: number
+  color: number
   targetAmount: number
-  currentAmount: number
+  initialAmount: number
   deadline: number
   status: number
   createdAt: number
@@ -76,20 +85,23 @@ export type GoalsCountAggregateOutputType = {
 
 export type GoalsAvgAggregateInputType = {
   targetAmount?: true
-  currentAmount?: true
+  initialAmount?: true
 }
 
 export type GoalsSumAggregateInputType = {
   targetAmount?: true
-  currentAmount?: true
+  initialAmount?: true
 }
 
 export type GoalsMinAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  description?: true
+  icon?: true
+  color?: true
   targetAmount?: true
-  currentAmount?: true
+  initialAmount?: true
   deadline?: true
   status?: true
   createdAt?: true
@@ -100,8 +112,11 @@ export type GoalsMaxAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  description?: true
+  icon?: true
+  color?: true
   targetAmount?: true
-  currentAmount?: true
+  initialAmount?: true
   deadline?: true
   status?: true
   createdAt?: true
@@ -112,8 +127,11 @@ export type GoalsCountAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  description?: true
+  icon?: true
+  color?: true
   targetAmount?: true
-  currentAmount?: true
+  initialAmount?: true
   deadline?: true
   status?: true
   createdAt?: true
@@ -211,8 +229,11 @@ export type GoalsGroupByOutputType = {
   id: string
   userId: string
   name: string
+  description: string | null
+  icon: string
+  color: string
   targetAmount: runtime.Decimal
-  currentAmount: runtime.Decimal
+  initialAmount: runtime.Decimal
   deadline: Date | null
   status: $Enums.GoalStatus
   createdAt: Date
@@ -246,8 +267,11 @@ export type GoalsWhereInput = {
   id?: Prisma.StringFilter<"Goals"> | string
   userId?: Prisma.StringFilter<"Goals"> | string
   name?: Prisma.StringFilter<"Goals"> | string
+  description?: Prisma.StringNullableFilter<"Goals"> | string | null
+  icon?: Prisma.StringFilter<"Goals"> | string
+  color?: Prisma.StringFilter<"Goals"> | string
   targetAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.DateTimeNullableFilter<"Goals"> | Date | string | null
   status?: Prisma.EnumGoalStatusFilter<"Goals"> | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFilter<"Goals"> | Date | string
@@ -260,8 +284,11 @@ export type GoalsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
   deadline?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -277,8 +304,11 @@ export type GoalsWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.GoalsWhereInput | Prisma.GoalsWhereInput[]
   userId?: Prisma.StringFilter<"Goals"> | string
   name?: Prisma.StringFilter<"Goals"> | string
+  description?: Prisma.StringNullableFilter<"Goals"> | string | null
+  icon?: Prisma.StringFilter<"Goals"> | string
+  color?: Prisma.StringFilter<"Goals"> | string
   targetAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.DateTimeNullableFilter<"Goals"> | Date | string | null
   status?: Prisma.EnumGoalStatusFilter<"Goals"> | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFilter<"Goals"> | Date | string
@@ -291,8 +321,11 @@ export type GoalsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
   deadline?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -311,8 +344,11 @@ export type GoalsScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Goals"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Goals"> | string
   name?: Prisma.StringWithAggregatesFilter<"Goals"> | string
+  description?: Prisma.StringNullableWithAggregatesFilter<"Goals"> | string | null
+  icon?: Prisma.StringWithAggregatesFilter<"Goals"> | string
+  color?: Prisma.StringWithAggregatesFilter<"Goals"> | string
   targetAmount?: Prisma.DecimalWithAggregatesFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalWithAggregatesFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalWithAggregatesFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.DateTimeNullableWithAggregatesFilter<"Goals"> | Date | string | null
   status?: Prisma.EnumGoalStatusWithAggregatesFilter<"Goals"> | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Goals"> | Date | string
@@ -322,8 +358,11 @@ export type GoalsScalarWhereWithAggregatesInput = {
 export type GoalsCreateInput = {
   id?: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -336,8 +375,11 @@ export type GoalsUncheckedCreateInput = {
   id?: string
   userId: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -348,8 +390,11 @@ export type GoalsUncheckedCreateInput = {
 export type GoalsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,8 +407,11 @@ export type GoalsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,8 +423,11 @@ export type GoalsCreateManyInput = {
   id?: string
   userId: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -386,8 +437,11 @@ export type GoalsCreateManyInput = {
 export type GoalsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,8 +452,11 @@ export type GoalsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -415,8 +472,11 @@ export type GoalsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -425,15 +485,18 @@ export type GoalsCountOrderByAggregateInput = {
 
 export type GoalsAvgOrderByAggregateInput = {
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
 }
 
 export type GoalsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -444,8 +507,11 @@ export type GoalsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  description?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
   deadline?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -454,7 +520,7 @@ export type GoalsMinOrderByAggregateInput = {
 
 export type GoalsSumOrderByAggregateInput = {
   targetAmount?: Prisma.SortOrder
-  currentAmount?: Prisma.SortOrder
+  initialAmount?: Prisma.SortOrder
 }
 
 export type GoalsListRelationFilter = {
@@ -536,8 +602,11 @@ export type GoalsUncheckedUpdateManyWithoutUserNestedInput = {
 export type GoalsCreateWithoutTransactionsInput = {
   id?: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -549,8 +618,11 @@ export type GoalsUncheckedCreateWithoutTransactionsInput = {
   id?: string
   userId: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -576,8 +648,11 @@ export type GoalsUpdateToOneWithWhereWithoutTransactionsInput = {
 export type GoalsUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,8 +664,11 @@ export type GoalsUncheckedUpdateWithoutTransactionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -600,8 +678,11 @@ export type GoalsUncheckedUpdateWithoutTransactionsInput = {
 export type GoalsCreateWithoutUserInput = {
   id?: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -612,8 +693,11 @@ export type GoalsCreateWithoutUserInput = {
 export type GoalsUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -654,8 +738,11 @@ export type GoalsScalarWhereInput = {
   id?: Prisma.StringFilter<"Goals"> | string
   userId?: Prisma.StringFilter<"Goals"> | string
   name?: Prisma.StringFilter<"Goals"> | string
+  description?: Prisma.StringNullableFilter<"Goals"> | string | null
+  icon?: Prisma.StringFilter<"Goals"> | string
+  color?: Prisma.StringFilter<"Goals"> | string
   targetAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFilter<"Goals"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.DateTimeNullableFilter<"Goals"> | Date | string | null
   status?: Prisma.EnumGoalStatusFilter<"Goals"> | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFilter<"Goals"> | Date | string
@@ -665,8 +752,11 @@ export type GoalsScalarWhereInput = {
 export type GoalsCreateManyUserInput = {
   id?: string
   name: string
+  description?: string | null
+  icon?: string
+  color?: string
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Date | string | null
   status?: $Enums.GoalStatus
   createdAt?: Date | string
@@ -676,8 +766,11 @@ export type GoalsCreateManyUserInput = {
 export type GoalsUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -688,8 +781,11 @@ export type GoalsUpdateWithoutUserInput = {
 export type GoalsUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,8 +796,11 @@ export type GoalsUncheckedUpdateWithoutUserInput = {
 export type GoalsUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  initialAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   deadline?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -743,8 +842,11 @@ export type GoalsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   userId?: boolean
   name?: boolean
+  description?: boolean
+  icon?: boolean
+  color?: boolean
   targetAmount?: boolean
-  currentAmount?: boolean
+  initialAmount?: boolean
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
@@ -758,8 +860,11 @@ export type GoalsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   userId?: boolean
   name?: boolean
+  description?: boolean
+  icon?: boolean
+  color?: boolean
   targetAmount?: boolean
-  currentAmount?: boolean
+  initialAmount?: boolean
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
@@ -771,8 +876,11 @@ export type GoalsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   userId?: boolean
   name?: boolean
+  description?: boolean
+  icon?: boolean
+  color?: boolean
   targetAmount?: boolean
-  currentAmount?: boolean
+  initialAmount?: boolean
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
@@ -784,15 +892,18 @@ export type GoalsSelectScalar = {
   id?: boolean
   userId?: boolean
   name?: boolean
+  description?: boolean
+  icon?: boolean
+  color?: boolean
   targetAmount?: boolean
-  currentAmount?: boolean
+  initialAmount?: boolean
   deadline?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoalsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "targetAmount" | "currentAmount" | "deadline" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["goals"]>
+export type GoalsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "targetAmount" | "initialAmount" | "deadline" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["goals"]>
 export type GoalsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Goals$transactionsArgs<ExtArgs>
@@ -815,8 +926,23 @@ export type $GoalsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     userId: string
     name: string
+    description: string | null
+    /**
+     * One of the seven goal glyph keys: shield, plane, laptop, home, book, car, box.
+     */
+    icon: string
+    /**
+     * A slot in the goal colour ramp, c1..c8. Stored rather than derived from the
+     * id so a goal keeps the colour the user picked for it.
+     */
+    color: string
     targetAmount: runtime.Decimal
-    currentAmount: runtime.Decimal
+    /**
+     * What the user already had when the goal was created. The balance shown
+     * anywhere is this plus the sum of the linked transactions - never a stored
+     * running total, so editing a contribution always moves the progress bar.
+     */
+    initialAmount: runtime.Decimal
     deadline: Date | null
     status: $Enums.GoalStatus
     createdAt: Date
@@ -1249,8 +1375,11 @@ export interface GoalsFieldRefs {
   readonly id: Prisma.FieldRef<"Goals", 'String'>
   readonly userId: Prisma.FieldRef<"Goals", 'String'>
   readonly name: Prisma.FieldRef<"Goals", 'String'>
+  readonly description: Prisma.FieldRef<"Goals", 'String'>
+  readonly icon: Prisma.FieldRef<"Goals", 'String'>
+  readonly color: Prisma.FieldRef<"Goals", 'String'>
   readonly targetAmount: Prisma.FieldRef<"Goals", 'Decimal'>
-  readonly currentAmount: Prisma.FieldRef<"Goals", 'Decimal'>
+  readonly initialAmount: Prisma.FieldRef<"Goals", 'Decimal'>
   readonly deadline: Prisma.FieldRef<"Goals", 'DateTime'>
   readonly status: Prisma.FieldRef<"Goals", 'GoalStatus'>
   readonly createdAt: Prisma.FieldRef<"Goals", 'DateTime'>

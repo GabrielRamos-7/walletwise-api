@@ -8,15 +8,24 @@ type Decimal = Prisma.Decimal;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
 
-
-const RECENT_TRANSACTION_COUNT = 5;
-
 type GoalRow = {
     targetAmount: Decimal;
     currentAmount: Decimal;
     deadline: Date | null;
     createdAt: Date;
 };
+
+/**
+ * A goal's balance is its opening figure plus everything contributed since -
+ * never a stored running total. That is what makes editing or removing a
+ * contribution move the progress bar, the drift and the status with it.
+ */
+function currentAmountOf(
+    goal: { initialAmount: Decimal },
+    contributed: Decimal
+): Decimal {
+    return new Decimal(goal.initialAmount).add(contributed);
+}
 
 export type TimeLeft = {
     unit: "MONTHS" | "WEEKS";
@@ -131,16 +140,39 @@ function summarise<T extends GoalRow>(goal: T, now: Date) {
 }
 
 export async function getGoals(userId: string) {
-    const goals = await prisma.goals.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-    });
+    // One groupBy for every goal's ledger rather than a query per goal.
+    const [goals, contributed] = await Promise.all([
+        prisma.goals.findMany({
+            where: { userId },
+            orderBy: { createdAt: "desc" },
+        }),
+        prisma.transaction.groupBy({
+            by: ["goalId"],
+            where: { userId, goalId: { not: null } },
+            _sum: { amount: true },
+        }),
+    ]);
+
+    const sums = new Map(
+        contributed.map((row) => [row.goalId, row._sum.amount])
+    );
 
     // One clock for the whole list, so every row is measured from the same
     // instant and two goals with the same deadline can't disagree.
     const now = new Date();
 
-    return goals.map((goal) => summarise(goal, now));
+    return goals.map((goal) =>
+        summarise(
+            {
+                ...goal,
+                currentAmount: currentAmountOf(
+                    goal,
+                    new Decimal(sums.get(goal.id) ?? 0)
+                ),
+            },
+            now
+        )
+    );
 }
 
 export async function getGoalById(id: string, userId: string) {
@@ -148,10 +180,11 @@ export async function getGoalById(id: string, userId: string) {
 
     if (!goal) throw new NotFoundError("Goal not found");
 
-    const recentTransactions = await prisma.transaction.findMany({
+    // The whole ledger, not a window: the drawer reports a count and a total
+    // over this list, and both would be wrong if it were truncated.
+    const contributions = await prisma.transaction.findMany({
         where: { goalId: id, userId },
         orderBy: { date: "desc" },
-        take: RECENT_TRANSACTION_COUNT,
         select: {
             id: true,
             accountId: true,
@@ -164,22 +197,31 @@ export async function getGoalById(id: string, userId: string) {
         },
     });
 
+    const contributed = contributions.reduce(
+        (sum, entry) => sum.add(entry.amount),
+        new Decimal(0)
+    );
+
+    const withBalance = {
+        ...goal,
+        currentAmount: currentAmountOf(goal, contributed),
+    };
+
     const now = new Date();
     const target = new Decimal(goal.targetAmount);
 
-   
     const completionPercentage = target.isZero()
         ? 0
-        : new Decimal(goal.currentAmount)
+        : new Decimal(withBalance.currentAmount)
               .dividedBy(target)
               .times(100)
               .toDecimalPlaces(2)
               .toNumber();
 
     return {
-        ...summarise(goal, now),
-        remainingAmount: remainingAmount(goal),
+        ...summarise(withBalance, now),
+        remainingAmount: remainingAmount(withBalance),
         completionPercentage,
-        recentTransactions,
+        contributions,
     };
 }

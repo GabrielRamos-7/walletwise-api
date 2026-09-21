@@ -11,11 +11,40 @@ import { transactionResponseSchema } from "./transactions";
 
 export const goalStatusSchema = z.enum(GoalStatus);
 
+/** The seven glyphs the Nova meta form offers. */
+export const GOAL_ICONS = [
+    "shield",
+    "plane",
+    "laptop",
+    "home",
+    "book",
+    "car",
+    "box",
+] as const;
+
+/** Slots in the goal colour ramp. */
+export const GOAL_COLORS = [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+] as const;
+
+export const goalIconSchema = z.enum(GOAL_ICONS);
+export const goalColorSchema = z.enum(GOAL_COLORS);
+
 /** Documentation source of truth - see transactions.ts for the pattern. */
 export const goalWireSchema = z.object({
     name: z.string().trim().min(1, "name is required").max(120),
+    description: z.string().trim().max(280).nullish(),
+    icon: goalIconSchema.optional(),
+    color: goalColorSchema.optional(),
     targetAmount: wireMoney,
-    currentAmount: wireMoney.optional(),
+    initialAmount: wireMoney.optional(),
     deadline: wireDate.nullish(),
     status: goalStatusSchema.optional(),
 });
@@ -26,9 +55,17 @@ export const goalWireSchema = z.object({
  * Prisma. Defaults mirror the ones in schema.prisma.
  */
 export const goalBodySchema = goalWireSchema.extend({
+    description: z
+        .string()
+        .trim()
+        .max(280)
+        .nullish()
+        .transform((value) => value || null),
+    icon: goalIconSchema.optional().transform((value) => value ?? "home"),
+    color: goalColorSchema.optional().transform((value) => value ?? "c1"),
     targetAmount: positiveMoney,
-    // Progress may legitimately be zero, so this one allows it.
-    currentAmount: money.optional().transform((value) => value ?? "0"),
+    // "Já tenho" may legitimately be zero, so this one allows it.
+    initialAmount: money.optional().transform((value) => value ?? "0"),
     deadline: z.coerce
         .date()
         .nullish()
@@ -42,10 +79,21 @@ export type GoalBody = z.infer<typeof goalBodySchema>;
 
 export const goalResponseSchema = goalWireSchema.extend({
     ...persistedFields,
+    description: z.string().nullable(),
+    icon: goalIconSchema,
+    color: goalColorSchema,
     targetAmount: z.string().meta({
         description: "DECIMAL(12,2) serialised as a string.",
         examples: ["10000.00"],
     }),
+    initialAmount: z.string().meta({
+        description: "The opening balance the goal was created with.",
+        examples: ["500.00"],
+    }),
+    /**
+     * Derived, never stored: initialAmount plus the sum of every transaction
+     * linked to this goal. Editing a contribution moves this.
+     */
     currentAmount: z.string().meta({ examples: ["2500.00"] }),
     status: goalStatusSchema,
 });
@@ -101,7 +149,7 @@ export const goalDetailResponseSchema = goalSummaryResponseSchema.extend({
             "currentAmount / targetAmount as a percentage. Not capped - an overfunded goal reports above 100.",
         examples: [25],
     }),
-    recentTransactions: z
+    contributions: z
         .array(
             // Exactly the columns the controller selects - no userId or
             // timestamps, and no goalId since it is implied by the route.
@@ -118,6 +166,6 @@ export const goalDetailResponseSchema = goalSummaryResponseSchema.extend({
         )
         .meta({
             description:
-                "The 5 most recent transactions linked to this goal, newest first.",
+                "Every transaction linked to this goal, newest first. The drawer reports a count and a total over this list, so it is not truncated.",
         }),
 });

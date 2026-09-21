@@ -54,8 +54,17 @@ model Goals {
   id            String     @id @default(uuid())
   userId        String
   name          String
+  description   String?
+  /// One of the seven goal glyph keys: shield, plane, laptop, home, book, car, box.
+  icon          String     @default("home")
+  /// A slot in the goal colour ramp, c1..c8. Stored rather than derived from the
+  /// id so a goal keeps the colour the user picked for it.
+  color         String     @default("c1")
   targetAmount  Decimal    @db.Decimal(12, 2)
-  currentAmount Decimal    @default(0) @db.Decimal(12, 2)
+  /// What the user already had when the goal was created. The balance shown
+  /// anywhere is this plus the sum of the linked transactions - never a stored
+  /// running total, so editing a contribution always moves the progress bar.
+  initialAmount Decimal    @default(0) @db.Decimal(12, 2)
   deadline      DateTime?
   status        GoalStatus @default(ACTIVE)
   createdAt     DateTime   @default(now())
@@ -81,7 +90,13 @@ enum PaymentMethod {
   CREDIT_CARD
   DEBIT_CARD
   BANK_TRANSFER
-  BOLETO 
+  BOLETO
+  /// Displayed as "Transferência para metas". A goal contribution is an
+  /// internal move between the user's own money, not a payment made by any
+  /// particular instrument, so it gets its own member rather than borrowing
+  /// BANK_TRANSFER. Appended last: ALTER TYPE ... ADD VALUE appends in
+  /// Postgres, and the frontend indexes methods by position.
+  GOAL_TRANSFER
 }
 
 enum TransactionCategory {
