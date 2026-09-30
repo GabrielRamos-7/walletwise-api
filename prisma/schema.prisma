@@ -11,6 +11,9 @@ model Transaction {
   id            String              @id @default(uuid())
   userId        String
   accountId     String
+  /// Set only on a BANK_TRANSFER: the account the money lands in. The transfer
+  /// is one row, not a pair, so a single amount debits accountId and credits
+  /// this one and the two legs can never drift apart.
   receivingAccountId String?
   name          String
   type          TransactionType
@@ -99,10 +102,9 @@ enum TransactionCategory {
   UTILITY
   SALARY
   EDUCATION
-  BANK_TRANSFER
-  GOALS
   OTHER
-  
+  GOALS
+  BANK_TRANSFER
 }
 
 enum TransactionType {
