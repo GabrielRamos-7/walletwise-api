@@ -84,6 +84,65 @@ export async function applyBalanceDelta(
     });
 }
 
+export type BalanceLeg = { accountId: string; delta: Prisma.Decimal };
+
+export type BalanceMovement = {
+    accountId: string;
+    receivingAccountId?: string | null;
+    type: TransactionType;
+    amount: Prisma.Decimal | string;
+};
+
+/**
+ * Every balance move a transaction implies. Ordinary types touch one account; a
+ * BANK_TRANSFER touches two, debiting the source and crediting the destination
+ * by the same amount so the pair always nets to zero.
+ */
+export function balanceLegs(movement: BalanceMovement): BalanceLeg[] {
+    const value = new Prisma.Decimal(movement.amount);
+
+    if (movement.type === "BANK_TRANSFER") {
+        // Validation guarantees the destination; a transfer without one would
+        // otherwise silently debit the source and lose the money.
+        if (!movement.receivingAccountId) {
+            throw new Error("Transfer is missing a receiving account");
+        }
+
+        return [
+            { accountId: movement.accountId, delta: value.negated() },
+            { accountId: movement.receivingAccountId, delta: value },
+        ];
+    }
+
+    return [
+        {
+            accountId: movement.accountId,
+            delta: balanceDelta(movement.type, value),
+        },
+    ];
+}
+
+export function negateLegs(legs: BalanceLeg[]): BalanceLeg[] {
+    return legs.map((leg) => ({ ...leg, delta: leg.delta.negated() }));
+}
+
+/**
+ * Nets the legs per account before writing, so an edit that left an account's
+ * share unchanged writes nothing to it rather than incrementing it twice.
+ */
+export async function applyBalanceLegs(db: DbClient, legs: BalanceLeg[]) {
+    const net = new Map<string, Prisma.Decimal>();
+
+    for (const leg of legs) {
+        const running = net.get(leg.accountId) ?? new Prisma.Decimal(0);
+        net.set(leg.accountId, running.add(leg.delta));
+    }
+
+    for (const [accountId, delta] of net) {
+        await applyBalanceDelta(db, accountId, delta);
+    }
+}
+
 /**
  * Guards an upsert. A bare upsert on a client-supplied id would let one user
  * overwrite another's row, so an existing row's owner is checked first.

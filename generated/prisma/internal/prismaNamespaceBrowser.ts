@@ -80,6 +80,7 @@ export const TransactionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   accountId: 'accountId',
+  receivingAccountId: 'receivingAccountId',
   name: 'name',
   type: 'type',
   amount: 'amount',

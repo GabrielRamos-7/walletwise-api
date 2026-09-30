@@ -3,10 +3,11 @@ import { prisma } from "../../../lib/prisma";
 import { NotFoundError } from "../../errors";
 import type { TransactionBody } from "../../schemas";
 import {
-    applyBalanceDelta,
+    applyBalanceLegs,
     assertAccountOwned,
     assertGoalOwned,
-    balanceDelta,
+    balanceLegs,
+    negateLegs,
 } from "../shared/shared";
 
 export function listTransactions(userId: string) {
@@ -19,17 +20,16 @@ export function listTransactions(userId: string) {
 export async function createTransaction(input: TransactionBody, userId: string) {
     return prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
+        if (input.receivingAccountId) {
+            await assertAccountOwned(input.receivingAccountId, userId, tx);
+        }
         if (input.goalId) await assertGoalOwned(input.goalId, userId, tx);
 
         const transaction = await tx.transaction.create({
             data: { ...input, userId },
         });
 
-        await applyBalanceDelta(
-            tx,
-            input.accountId,
-            balanceDelta(input.type, input.amount)
-        );
+        await applyBalanceLegs(tx, balanceLegs(input));
 
         return transaction;
     });
@@ -42,12 +42,16 @@ export async function upsertTransaction(
 ) {
     return prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
+        if (input.receivingAccountId) {
+            await assertAccountOwned(input.receivingAccountId, userId, tx);
+        }
         if (input.goalId) await assertGoalOwned(input.goalId, userId, tx);
         const existing = await tx.transaction.findUnique({
             where: { id },
             select: {
                 userId: true,
                 accountId: true,
+                receivingAccountId: true,
                 type: true,
                 amount: true,
             },
@@ -63,31 +67,13 @@ export async function upsertTransaction(
             create: { ...input, id, userId },
         });
         
-        const nextDelta = balanceDelta(input.type, input.amount);
-
-        if (!existing) {
-            await applyBalanceDelta(tx, input.accountId, nextDelta);
-        } else {
-            const previousDelta = balanceDelta(existing.type, existing.amount);
-
-            if (existing.accountId === input.accountId) {
-                // Only the difference moves, so an edit that left the amount
-                // and type alone writes nothing.
-                await applyBalanceDelta(
-                    tx,
-                    input.accountId,
-                    nextDelta.minus(previousDelta)
-                );
-            } else {
-                // Moved to another account: unwind it from the old one first.
-                await applyBalanceDelta(
-                    tx,
-                    existing.accountId,
-                    previousDelta.negated()
-                );
-                await applyBalanceDelta(tx, input.accountId, nextDelta);
-            }
-        }
+        // Unwinding the old shape and applying the new one in one netted pass
+        // covers every case: an account swap, a type change, or a transfer
+        // whose two legs moved independently.
+        await applyBalanceLegs(tx, [
+            ...(existing ? negateLegs(balanceLegs(existing)) : []),
+            ...balanceLegs(input),
+        ]);
 
         return { transaction, created: !existing };
     });
@@ -98,17 +84,18 @@ export async function deleteTransaction(id: string, userId: string) {
     await prisma.$transaction(async (tx) => {
         const existing = await tx.transaction.findFirst({
             where: { id, userId },
-            select: { accountId: true, type: true, amount: true },
+            select: {
+                accountId: true,
+                receivingAccountId: true,
+                type: true,
+                amount: true,
+            },
         });
 
         if (!existing) throw new NotFoundError("Transaction not found");
 
         await tx.transaction.delete({ where: { id } });
 
-        await applyBalanceDelta(
-            tx,
-            existing.accountId,
-            balanceDelta(existing.type, existing.amount).negated()
-        );
+        await applyBalanceLegs(tx, negateLegs(balanceLegs(existing)));
     });
 }

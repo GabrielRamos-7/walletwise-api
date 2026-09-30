@@ -927,21 +927,9 @@ export type $GoalsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     userId: string
     name: string
     description: string | null
-    /**
-     * One of the seven goal glyph keys: shield, plane, laptop, home, book, car, box.
-     */
     icon: string
-    /**
-     * A slot in the goal colour ramp, c1..c8. Stored rather than derived from the
-     * id so a goal keeps the colour the user picked for it.
-     */
     color: string
     targetAmount: runtime.Decimal
-    /**
-     * What the user already had when the goal was created. The balance shown
-     * anywhere is this plus the sum of the linked transactions - never a stored
-     * running total, so editing a contribution always moves the progress bar.
-     */
     initialAmount: runtime.Decimal
     deadline: Date | null
     status: $Enums.GoalStatus

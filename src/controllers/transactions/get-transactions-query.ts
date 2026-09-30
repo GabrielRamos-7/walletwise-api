@@ -132,6 +132,7 @@ export async function getTransactionsQuery(query: input, userId:string){
         transactions: transactions.map(transaction =>({
             id: transaction.id,
             accountId: transaction.accountId,
+            receivingAccountId: transaction.receivingAccountId,
             name: transaction.name,
             type: transaction.type,
             amount: transaction.amount,

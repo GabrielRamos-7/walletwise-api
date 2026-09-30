@@ -29,8 +29,9 @@ export const TransactionCategory = {
   UTILITY: 'UTILITY',
   SALARY: 'SALARY',
   EDUCATION: 'EDUCATION',
-  OTHER: 'OTHER',
-  GOALS: 'GOALS'
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  GOALS: 'GOALS',
+  OTHER: 'OTHER'
 } as const
 
 export type TransactionCategory = (typeof TransactionCategory)[keyof typeof TransactionCategory]
@@ -39,7 +40,8 @@ export type TransactionCategory = (typeof TransactionCategory)[keyof typeof Tran
 export const TransactionType = {
   DEPOSIT: 'DEPOSIT',
   EXPENSE: 'EXPENSE',
-  INVESTMENT: 'INVESTMENT'
+  INVESTMENT: 'INVESTMENT',
+  BANK_TRANSFER: 'BANK_TRANSFER'
 } as const
 
 export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType]

@@ -26,7 +26,7 @@ export const transactionWireSchema = z.object({
         .nullish()
         .meta({
             description:
-                "Optional: links this transaction to another account, e.g. for transfers.",
+                "Required when type is BANK_TRANSFER and forbidden otherwise: the account the money lands in. Must differ from accountId.",
         }),
     name: z.string().trim().min(1, "name is required").max(120),
     type: transactionTypeSchema,
@@ -47,16 +47,35 @@ export const transactionWireSchema = z.object({
  * The parsing schema, derived from the wire shape so the field list can only
  * ever be declared once. Only the fields needing coercion are replaced.
  */
-export const transactionBodySchema = transactionWireSchema.extend({
-    amount: positiveMoney,
-    date: z.coerce.date(),
-    // Resolved to a concrete null so `exactOptionalPropertyTypes` will let it
-    // through to Prisma, the same way goalBodySchema handles its optionals.
-    goalId: z
-        .uuid()
-        .nullish()
-        .transform((value) => value ?? null),
-});
+export const transactionBodySchema = transactionWireSchema
+    .extend({
+        amount: positiveMoney,
+        date: z.coerce.date(),
+        // Resolved to a concrete null so `exactOptionalPropertyTypes` will let it
+        // through to Prisma, the same way goalBodySchema handles its optionals.
+        goalId: z
+            .uuid()
+            .nullish()
+            .transform((value) => value ?? null),
+        receivingAccountId: z
+            .uuid()
+            .nullish()
+            .transform((value) => value ?? null),
+    })
+    .refine(
+        (body) =>
+            (body.type === "BANK_TRANSFER") ===
+            (body.receivingAccountId !== null),
+        {
+            message:
+                "receivingAccountId is required for BANK_TRANSFER and not allowed otherwise",
+            path: ["receivingAccountId"],
+        }
+    )
+    .refine((body) => body.receivingAccountId !== body.accountId, {
+        message: "receivingAccountId must differ from accountId",
+        path: ["receivingAccountId"],
+    });
 
 export type TransactionBody = z.infer<typeof transactionBodySchema>;
 
