@@ -23,6 +23,13 @@ export * from './enums';
  */
 export type Transaction = Prisma.TransactionModel
 /**
+ * Model RecurrentTransaction
+ * A rule that materialises an ordinary DEPOSIT/EXPENSE transaction on the same
+ * day every month or year. The rule carries RECURRENT_DEPOSIT/RECURRENT_EXPENSE;
+ * the rows it generates do not, so balances and charts need no special case.
+ */
+export type RecurrentTransaction = Prisma.RecurrentTransactionModel
+/**
  * Model FinancialAccount
  * 
  */
@@ -32,6 +39,11 @@ export type FinancialAccount = Prisma.FinancialAccountModel
  * Savings goal a user is working towards.
  */
 export type Goals = Prisma.GoalsModel
+/**
+ * Model CalendarEvent
+ * 
+ */
+export type CalendarEvent = Prisma.CalendarEventModel
 /**
  * Model account
  * 

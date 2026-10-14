@@ -549,10 +549,6 @@ export type GoalsUpdateOneWithoutTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GoalsUpdateToOneWithWhereWithoutTransactionsInput, Prisma.GoalsUpdateWithoutTransactionsInput>, Prisma.GoalsUncheckedUpdateWithoutTransactionsInput>
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EnumGoalStatusFieldUpdateOperationsInput = {
   set?: $Enums.GoalStatus
 }

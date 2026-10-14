@@ -87,6 +87,10 @@ export const transactionResponseSchema = transactionWireSchema.extend({
         description: "DECIMAL(10,2) serialised as a string.",
         examples: ["42.5"],
     }),
+    // Response-only: set by the recurrence sync, never by a client.
+    recurrentTransactionId: z.uuid().nullable().meta({
+        description: "The recurrent transaction rule that generated this row, if any.",
+    }),
 });
 
 export const transactionQuerySchema = z

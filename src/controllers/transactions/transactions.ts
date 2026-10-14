@@ -9,8 +9,11 @@ import {
     balanceLegs,
     negateLegs,
 } from "../shared/shared";
+import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 
-export function listTransactions(userId: string) {
+export async function listTransactions(userId: string) {
+    await syncRecurrentTransactions(userId);
+
     return prisma.transaction.findMany({
         where: { userId },
         orderBy: { date: "desc" },

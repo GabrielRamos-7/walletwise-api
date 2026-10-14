@@ -41,7 +41,9 @@ export const TransactionType = {
   DEPOSIT: 'DEPOSIT',
   EXPENSE: 'EXPENSE',
   INVESTMENT: 'INVESTMENT',
-  BANK_TRANSFER: 'BANK_TRANSFER'
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  RECURRENT_DEPOSIT: 'RECURRENT_DEPOSIT',
+  RECURRENT_EXPENSE: 'RECURRENT_EXPENSE'
 } as const
 
 export type TransactionType = (typeof TransactionType)[keyof typeof TransactionType]
@@ -57,6 +59,14 @@ export const AccountType = {
 } as const
 
 export type AccountType = (typeof AccountType)[keyof typeof AccountType]
+
+
+export const RecurrenceFrequency = {
+  MONTHLY: 'MONTHLY',
+  ANNUALLY: 'ANNUALLY'
+} as const
+
+export type RecurrenceFrequency = (typeof RecurrenceFrequency)[keyof typeof RecurrenceFrequency]
 
 
 export const GoalStatus = {

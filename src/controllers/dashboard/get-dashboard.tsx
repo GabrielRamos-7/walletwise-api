@@ -1,6 +1,7 @@
 import { prisma } from "../../../lib/prisma";
 import { Prisma } from "@generated/prisma/client";
 import { listAccounts } from "../accounts/accounts";
+import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 
 const { Decimal } = Prisma;
 type Decimal = Prisma.Decimal;
@@ -87,6 +88,9 @@ export async function getDashboardData(query: input, userId: string) {
     const now = new Date()
     const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
     const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+
+    // Before any read, so due recurrences count in the balances and charts.
+    await syncRecurrentTransactions(userId)
 
     const [accounts,chartTransactions ,categories,transactions,currentMonthTotals] = await Promise.all([
         listAccounts(userId),

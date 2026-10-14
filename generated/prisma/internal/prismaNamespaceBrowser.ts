@@ -52,8 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Transaction: 'Transaction',
+  RecurrentTransaction: 'RecurrentTransaction',
   FinancialAccount: 'FinancialAccount',
   Goals: 'Goals',
+  CalendarEvent: 'CalendarEvent',
   account: 'account',
   session: 'session',
   user: 'user',
@@ -88,11 +90,33 @@ export const TransactionScalarFieldEnum = {
   paymentMethod: 'paymentMethod',
   date: 'date',
   goalId: 'goalId',
+  recurrentTransactionId: 'recurrentTransactionId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
+
+
+export const RecurrentTransactionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  name: 'name',
+  type: 'type',
+  amount: 'amount',
+  category: 'category',
+  paymentMethod: 'paymentMethod',
+  frequency: 'frequency',
+  dayOfMonth: 'dayOfMonth',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  lastGeneratedDate: 'lastGeneratedDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurrentTransactionScalarFieldEnum = (typeof RecurrentTransactionScalarFieldEnum)[keyof typeof RecurrentTransactionScalarFieldEnum]
 
 
 export const FinancialAccountScalarFieldEnum = {
@@ -125,6 +149,19 @@ export const GoalsScalarFieldEnum = {
 } as const
 
 export type GoalsScalarFieldEnum = (typeof GoalsScalarFieldEnum)[keyof typeof GoalsScalarFieldEnum]
+
+
+export const CalendarEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarEventScalarFieldEnum = (typeof CalendarEventScalarFieldEnum)[keyof typeof CalendarEventScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {

@@ -10,6 +10,8 @@ import { goalsRoutes } from "./routes/goals/goals";
 import { errorHandler } from "./middleware/errorHandler";
 import { buildOpenApiDocument } from "./openapi";
 import { dashboardRoute } from "./routes/dashboard/dashboard-route";
+import { calendarRouter } from "./routes/calendar/calendar";
+import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 
 const app = express();
 
@@ -55,6 +57,8 @@ app.use("/api/transactions", transactionsRoutes);
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/goals", goalsRoutes);
 app.use("/api/dashboard", dashboardRoute)
+app.use("/api/calendar", calendarRouter)
+app.use("/api/recurrent-transactions", recurrentTransactionsRoutes)
 
 
 // Error Middleware

@@ -9,8 +9,10 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Transaction'
+export type * from './models/RecurrentTransaction'
 export type * from './models/FinancialAccount'
 export type * from './models/Goals'
+export type * from './models/CalendarEvent'
 export type * from './models/account'
 export type * from './models/session'
 export type * from './models/user'

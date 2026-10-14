@@ -8,6 +8,8 @@ import {
     goalResponseSchema,
     goalSummaryResponseSchema,
     goalWireSchema,
+    recurrentTransactionResponseSchema,
+    recurrentTransactionWireSchema,
     transactionResponseSchema,
     transactionWireSchema,
 } from "./schemas";
@@ -183,6 +185,21 @@ const resources: Resource[] = [
         listModel: goalSummaryResponseSchema.meta({ id: "GoalSummary" }),
         detailModel: goalDetailResponseSchema.meta({ id: "GoalDetail" }),
     },
+    {
+        base: "/api/recurrent-transactions",
+        tag: "Recurrent transactions",
+        noun: "recurrent transaction",
+        plural: "recurrent transactions",
+        input: recurrentTransactionWireSchema.meta({
+            id: "RecurrentTransactionInput",
+        }),
+        model: recurrentTransactionResponseSchema.meta({
+            id: "RecurrentTransaction",
+        }),
+        notFound:
+            "Recurrent transaction or account not found, or owned by another user",
+        detailModel: recurrentTransactionResponseSchema,
+    },
 ];
 
 /**
@@ -205,6 +222,11 @@ export async function buildOpenApiDocument(): Promise<Record<string, unknown>> {
             { name: "Transactions", description: "Transaction CRUD" },
             { name: "Accounts", description: "Financial account CRUD" },
             { name: "Goals", description: "Savings goal CRUD" },
+            {
+                name: "Recurrent transactions",
+                description:
+                    "Monthly/annual rules that generate DEPOSIT/EXPENSE transactions as they fall due",
+            },
             { name: "Auth", description: "better-auth endpoints" },
         ],
         components: {

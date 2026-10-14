@@ -2,6 +2,7 @@ import { Decimal } from "@prisma/client/runtime/index-browser";
 import { prisma } from "../../../lib/prisma";
 import type { Transaction } from "@generated/prisma/browser";
 import { listAccounts } from "../accounts/accounts";
+import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 
 type input = {
     month: string,
@@ -38,6 +39,10 @@ export async function getTransactionsQuery(query: input, userId:string){
    
     const comparesToPreviousMonth =
         !rangeStartDate && !rangeEndDate && monthsBack === 1
+
+    // Recurrences that fell due since the last visit become rows first, so
+    // they show up in this very response.
+    await syncRecurrentTransactions(userId)
 
     const [accounts, transactions, previousTransactions] = await Promise.all([
         listAccounts(userId),
@@ -138,7 +143,8 @@ export async function getTransactionsQuery(query: input, userId:string){
             amount: transaction.amount,
             category: transaction.category,
             paymentMethod: transaction.paymentMethod,
-            date: transaction.date
+            date: transaction.date,
+            recurrentTransactionId: transaction.recurrentTransactionId
         })),
         summary: {
             earnings,

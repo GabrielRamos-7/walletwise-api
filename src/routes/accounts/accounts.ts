@@ -7,12 +7,15 @@ import {
     listAccounts,
     upsertAccount,
 } from "../../controllers/accounts/accounts";
+import { syncRecurrentTransactions } from "../../controllers/recurrent-transactions/sync";
 
 export const accountsRoutes = Router();
 
 accountsRoutes.get("/", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
+        // Balances include due recurrences, so those are generated first.
+        await syncRecurrentTransactions(userId);
 
         res.json(await listAccounts(userId));
     } catch (error) {
