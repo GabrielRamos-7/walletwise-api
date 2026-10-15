@@ -1,11 +1,16 @@
 import { Router } from "express";
-import { recurrentTransactionBodySchema } from "../../schemas";
+import {
+    recurrentTransactionActiveSchema,
+    recurrentTransactionBodySchema,
+    recurrentTransactionCreateSchema,
+} from "../../schemas";
 import { parseId, parseWith, requireUserId } from "../helpers";
 import {
     createRecurrentTransaction,
     deleteRecurrentTransaction,
     getRecurrentTransactionById,
     listRecurrentTransactions,
+    setRecurrentTransactionActive,
     upsertRecurrentTransaction,
 } from "../../controllers/recurrent-transactions/recurrent-transactions";
 
@@ -35,7 +40,7 @@ recurrentTransactionsRoutes.get("/:id", async (req, res, next) => {
 recurrentTransactionsRoutes.post("/", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
-        const body = parseWith(recurrentTransactionBodySchema, req.body);
+        const body = parseWith(recurrentTransactionCreateSchema, req.body);
 
         res.status(201).json(await createRecurrentTransaction(body, userId));
     } catch (error) {
@@ -56,6 +61,20 @@ recurrentTransactionsRoutes.put("/:id", async (req, res, next) => {
         );
 
         res.status(created ? 201 : 200).json(recurrentTransaction);
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Pause / resume. Its own route rather than a PUT field, because resuming
+// also moves the generation cursor - it is an action, not a stored value.
+recurrentTransactionsRoutes.patch("/:id/active", async (req, res, next) => {
+    try {
+        const userId = await requireUserId(req);
+        const id = parseId(req);
+        const { active } = parseWith(recurrentTransactionActiveSchema, req.body);
+
+        res.json(await setRecurrentTransactionActive(id, active, userId));
     } catch (error) {
         next(error);
     }

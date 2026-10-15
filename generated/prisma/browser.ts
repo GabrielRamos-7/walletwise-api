@@ -36,7 +36,7 @@ export type RecurrentTransaction = Prisma.RecurrentTransactionModel
 export type FinancialAccount = Prisma.FinancialAccountModel
 /**
  * Model Goals
- * Savings goal a user is working towards.
+ * 
  */
 export type Goals = Prisma.GoalsModel
 /**

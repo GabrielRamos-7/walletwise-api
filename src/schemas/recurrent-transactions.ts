@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { RecurrenceFrequency, TransactionType } from "@generated/prisma/enums";
 import { persistedFields, positiveMoney, wireDate, wireMoney, wireTimestamp } from "./common";
-import { paymentMethodSchema, transactionCategorySchema } from "./transactions";
+import {
+    paymentMethodSchema,
+    transactionCategorySchema,
+    transactionTypeSchema,
+} from "./transactions";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -25,10 +29,22 @@ export const recurrentTransactionWireSchema = z.object({
     frequency: recurrenceFrequencySchema,
     startDate: wireDate.meta({
         description:
-            "The first occurrence. Its day of the month (and, for ANNUALLY, its month) is the one every later occurrence repeats on.",
+            "The first occurrence. Its month is the one an ANNUALLY rule repeats in.",
+    }),
+    dayOfMonth: z.number().int().min(1).max(31).optional().meta({
+        description:
+            "The day every occurrence falls on, clamped to the last day in shorter months. Defaults to startDate's day; send it when that day does not exist in startDate's month (31 starting in November).",
     }),
 });
 
+/** Last day of the (UTC) month `date` falls in. */
+function daysInMonthOf(date: Date) {
+    return new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)
+    ).getUTCDate();
+}
+
+/** Shared by create and update. */
 export const recurrentTransactionBodySchema = recurrentTransactionWireSchema
     .extend({
         amount: positiveMoney,
@@ -47,15 +63,37 @@ export const recurrentTransactionBodySchema = recurrentTransactionWireSchema
         message: "paymentMethod is not selectable for a recurrent transaction",
         path: ["paymentMethod"],
     })
-    // A past start would back-fill occurrences the user never asked for. The
-    // one-day slack absorbs the client being behind UTC: a bare date arrives as
-    // UTC midnight, which is "yesterday" for a server already past midnight.
-    .refine((body) => body.startDate.getTime() >= Date.now() - 2 * DAY_MS, {
-        message: "startDate must not be in the past",
-        path: ["startDate"],
-    });
+    // startDate is itself occurrence 0, so it must sit on the repeat day.
+    .refine(
+        (body) =>
+            body.dayOfMonth === undefined ||
+            body.startDate.getUTCDate() ===
+                Math.min(body.dayOfMonth, daysInMonthOf(body.startDate)),
+        {
+            message: "startDate must fall on dayOfMonth (or its month's last day)",
+            path: ["startDate"],
+        }
+    );
+
+/**
+ * Creating adds one rule: a past start would back-fill occurrences the user
+ * never asked for. An edit is exempt - its startDate is usually long gone, and
+ * the generation cursor already stops it back-filling. The one-day slack
+ * absorbs a client behind UTC, whose "today" is already yesterday here.
+ */
+export const recurrentTransactionCreateSchema = recurrentTransactionBodySchema.refine(
+    (body) => body.startDate.getTime() >= Date.now() - 2 * DAY_MS,
+    { message: "startDate must not be in the past", path: ["startDate"] }
+);
 
 export type RecurrentTransactionBody = z.infer<typeof recurrentTransactionBodySchema>;
+
+export const recurrentTransactionActiveSchema = z.object({
+    active: z.boolean().meta({
+        description:
+            "false pauses the rule; true resumes it without back-filling the occurrences missed while paused.",
+    }),
+});
 
 export const recurrentTransactionResponseSchema = recurrentTransactionWireSchema.extend({
     ...persistedFields,
@@ -65,15 +103,68 @@ export const recurrentTransactionResponseSchema = recurrentTransactionWireSchema
     }),
     startDate: wireTimestamp,
     dayOfMonth: z.number().int().min(1).max(31).meta({
-        description:
-            "Taken from startDate. Clamped to the last day in shorter months.",
+        description: "Clamped to the last day in shorter months.",
     }),
     endDate: wireTimestamp.nullable(),
     lastGeneratedDate: wireTimestamp.nullable().meta({
         description: "The newest occurrence already created as a transaction.",
     }),
+    active: z.boolean(),
     nextOccurrence: wireTimestamp.nullable().meta({
         description:
             "Derived: the next occurrence not yet created, or null once past endDate.",
+    }),
+});
+
+const summaryAmount = z.string().meta({
+    description: "DECIMAL serialised as a string.",
+    examples: ["1500.00"],
+});
+
+/**
+ * What GET /api/recurrent-transactions returns. Everything except the rule
+ * list is the current (UTC) month and counts active rules only.
+ */
+export const recurrentTransactionMonthResponseSchema = z.object({
+    month: z.string().meta({ examples: ["2026-10"] }),
+    summary: z.object({
+        earnings: summaryAmount.meta({
+            description: "Every deposit occurrence this month, generated or not.",
+        }),
+        expenses: summaryAmount.meta({
+            description: "Every expense occurrence this month, generated or not.",
+        }),
+        total: summaryAmount.meta({ description: "earnings minus expenses." }),
+        upcomingExpenses: summaryAmount.meta({
+            description: "Expense occurrences from today to the end of the month.",
+        }),
+        futureTotal: summaryAmount.meta({
+            description:
+                "Net (deposits minus expenses) of the occurrences from today to the end of the month.",
+        }),
+    }),
+    categories: z
+        .array(
+            z.object({ category: transactionCategorySchema, amount: summaryAmount })
+        )
+        .meta({ description: "This month's expense occurrences by category, largest first." }),
+    occurrences: z
+        .array(
+            z.object({
+                date: wireTimestamp,
+                recurrentTransactionId: z.uuid(),
+                name: z.string(),
+                type: transactionTypeSchema,
+                amount: summaryAmount,
+                category: transactionCategorySchema,
+                generated: z.boolean().meta({
+                    description: "True once the occurrence exists as a transaction.",
+                }),
+            })
+        )
+        .meta({ description: "Every occurrence this month, oldest first." }),
+    recurrentTransactions: z.array(recurrentTransactionResponseSchema).meta({
+        description:
+            "Every rule, active and paused, by next occurrence (ended rules last).",
     }),
 });

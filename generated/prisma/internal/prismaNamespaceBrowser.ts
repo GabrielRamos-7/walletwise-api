@@ -112,6 +112,7 @@ export const RecurrentTransactionScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   lastGeneratedDate: 'lastGeneratedDate',
+  active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

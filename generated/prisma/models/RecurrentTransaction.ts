@@ -52,6 +52,7 @@ export type RecurrentTransactionMinAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   lastGeneratedDate: Date | null
+  active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -70,6 +71,7 @@ export type RecurrentTransactionMaxAggregateOutputType = {
   startDate: Date | null
   endDate: Date | null
   lastGeneratedDate: Date | null
+  active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -88,6 +90,7 @@ export type RecurrentTransactionCountAggregateOutputType = {
   startDate: number
   endDate: number
   lastGeneratedDate: number
+  active: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -118,6 +121,7 @@ export type RecurrentTransactionMinAggregateInputType = {
   startDate?: true
   endDate?: true
   lastGeneratedDate?: true
+  active?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -136,6 +140,7 @@ export type RecurrentTransactionMaxAggregateInputType = {
   startDate?: true
   endDate?: true
   lastGeneratedDate?: true
+  active?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -154,6 +159,7 @@ export type RecurrentTransactionCountAggregateInputType = {
   startDate?: true
   endDate?: true
   lastGeneratedDate?: true
+  active?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -259,6 +265,7 @@ export type RecurrentTransactionGroupByOutputType = {
   startDate: Date
   endDate: Date | null
   lastGeneratedDate: Date | null
+  active: boolean
   createdAt: Date
   updatedAt: Date
   _count: RecurrentTransactionCountAggregateOutputType | null
@@ -300,6 +307,7 @@ export type RecurrentTransactionWhereInput = {
   startDate?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
   lastGeneratedDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
+  active?: Prisma.BoolFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -321,6 +329,7 @@ export type RecurrentTransactionOrderByWithRelationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   lastGeneratedDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
@@ -345,6 +354,7 @@ export type RecurrentTransactionWhereUniqueInput = Prisma.AtLeast<{
   startDate?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
   lastGeneratedDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
+  active?: Prisma.BoolFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -366,6 +376,7 @@ export type RecurrentTransactionOrderByWithAggregationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   lastGeneratedDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RecurrentTransactionCountOrderByAggregateInput
@@ -392,6 +403,7 @@ export type RecurrentTransactionScalarWhereWithAggregatesInput = {
   startDate?: Prisma.DateTimeWithAggregatesFilter<"RecurrentTransaction"> | Date | string
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"RecurrentTransaction"> | Date | string | null
   lastGeneratedDate?: Prisma.DateTimeNullableWithAggregatesFilter<"RecurrentTransaction"> | Date | string | null
+  active?: Prisma.BoolWithAggregatesFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"RecurrentTransaction"> | Date | string
 }
@@ -408,6 +420,7 @@ export type RecurrentTransactionCreateInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
@@ -429,6 +442,7 @@ export type RecurrentTransactionUncheckedCreateInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutRecurrentTransactionInput
@@ -446,6 +460,7 @@ export type RecurrentTransactionUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
@@ -467,6 +482,7 @@ export type RecurrentTransactionUncheckedUpdateInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutRecurrentTransactionNestedInput
@@ -486,6 +502,7 @@ export type RecurrentTransactionCreateManyInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -502,6 +519,7 @@ export type RecurrentTransactionUpdateManyMutationInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -520,6 +538,7 @@ export type RecurrentTransactionUncheckedUpdateManyInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -543,6 +562,7 @@ export type RecurrentTransactionCountOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   lastGeneratedDate?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -566,6 +586,7 @@ export type RecurrentTransactionMaxOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   lastGeneratedDate?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -584,6 +605,7 @@ export type RecurrentTransactionMinOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   lastGeneratedDate?: Prisma.SortOrder
+  active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -633,6 +655,10 @@ export type IntFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type RecurrentTransactionCreateNestedManyWithoutAccountInput = {
@@ -731,6 +757,7 @@ export type RecurrentTransactionCreateWithoutTransactionsInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
@@ -751,6 +778,7 @@ export type RecurrentTransactionUncheckedCreateWithoutTransactionsInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -783,6 +811,7 @@ export type RecurrentTransactionUpdateWithoutTransactionsInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
@@ -803,6 +832,7 @@ export type RecurrentTransactionUncheckedUpdateWithoutTransactionsInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -819,6 +849,7 @@ export type RecurrentTransactionCreateWithoutAccountInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
@@ -838,6 +869,7 @@ export type RecurrentTransactionUncheckedCreateWithoutAccountInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutRecurrentTransactionInput
@@ -886,6 +918,7 @@ export type RecurrentTransactionScalarWhereInput = {
   startDate?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   endDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
   lastGeneratedDate?: Prisma.DateTimeNullableFilter<"RecurrentTransaction"> | Date | string | null
+  active?: Prisma.BoolFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
 }
@@ -902,6 +935,7 @@ export type RecurrentTransactionCreateWithoutUserInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   account: Prisma.FinancialAccountCreateNestedOneWithoutRecurrentTransactionsInput
@@ -921,6 +955,7 @@ export type RecurrentTransactionUncheckedCreateWithoutUserInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutRecurrentTransactionInput
@@ -965,6 +1000,7 @@ export type RecurrentTransactionCreateManyAccountInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -981,6 +1017,7 @@ export type RecurrentTransactionUpdateWithoutAccountInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
@@ -1000,6 +1037,7 @@ export type RecurrentTransactionUncheckedUpdateWithoutAccountInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutRecurrentTransactionNestedInput
@@ -1018,6 +1056,7 @@ export type RecurrentTransactionUncheckedUpdateManyWithoutAccountInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1035,6 +1074,7 @@ export type RecurrentTransactionCreateManyUserInput = {
   startDate: Date | string
   endDate?: Date | string | null
   lastGeneratedDate?: Date | string | null
+  active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1051,6 +1091,7 @@ export type RecurrentTransactionUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.FinancialAccountUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
@@ -1070,6 +1111,7 @@ export type RecurrentTransactionUncheckedUpdateWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutRecurrentTransactionNestedInput
@@ -1088,6 +1130,7 @@ export type RecurrentTransactionUncheckedUpdateManyWithoutUserInput = {
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastGeneratedDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1137,6 +1180,7 @@ export type RecurrentTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   startDate?: boolean
   endDate?: boolean
   lastGeneratedDate?: boolean
+  active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -1159,6 +1203,7 @@ export type RecurrentTransactionSelectCreateManyAndReturn<ExtArgs extends runtim
   startDate?: boolean
   endDate?: boolean
   lastGeneratedDate?: boolean
+  active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -1179,6 +1224,7 @@ export type RecurrentTransactionSelectUpdateManyAndReturn<ExtArgs extends runtim
   startDate?: boolean
   endDate?: boolean
   lastGeneratedDate?: boolean
+  active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -1199,11 +1245,12 @@ export type RecurrentTransactionSelectScalar = {
   startDate?: boolean
   endDate?: boolean
   lastGeneratedDate?: boolean
+  active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RecurrentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "accountId" | "name" | "type" | "amount" | "category" | "paymentMethod" | "frequency" | "dayOfMonth" | "startDate" | "endDate" | "lastGeneratedDate" | "createdAt" | "updatedAt", ExtArgs["result"]["recurrentTransaction"]>
+export type RecurrentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "accountId" | "name" | "type" | "amount" | "category" | "paymentMethod" | "frequency" | "dayOfMonth" | "startDate" | "endDate" | "lastGeneratedDate" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["recurrentTransaction"]>
 export type RecurrentTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
@@ -1236,21 +1283,14 @@ export type $RecurrentTransactionPayload<ExtArgs extends runtime.Types.Extension
     category: $Enums.TransactionCategory
     paymentMethod: $Enums.PaymentMethod
     frequency: $Enums.RecurrenceFrequency
-    /**
-     * 1-31, taken from startDate. Clamped to the month's last day when the
-     * month is shorter, so a rule on the 31st lands on 28/29 Feb.
-     */
     dayOfMonth: number
-    /**
-     * The first occurrence.
-     */
     startDate: Date
     endDate: Date | null
-    /**
-     * The newest occurrence already turned into a Transaction - the cursor the
-     * catch-up sync resumes from. Null until the first one is generated.
-     */
     lastGeneratedDate: Date | null
+    /**
+     * False while paused: the sync skips the rule and it generates nothing.
+     */
+    active: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["recurrentTransaction"]>
@@ -1692,6 +1732,7 @@ export interface RecurrentTransactionFieldRefs {
   readonly startDate: Prisma.FieldRef<"RecurrentTransaction", 'DateTime'>
   readonly endDate: Prisma.FieldRef<"RecurrentTransaction", 'DateTime'>
   readonly lastGeneratedDate: Prisma.FieldRef<"RecurrentTransaction", 'DateTime'>
+  readonly active: Prisma.FieldRef<"RecurrentTransaction", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"RecurrentTransaction", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"RecurrentTransaction", 'DateTime'>
 }

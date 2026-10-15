@@ -8,6 +8,8 @@ import {
     goalResponseSchema,
     goalSummaryResponseSchema,
     goalWireSchema,
+    recurrentTransactionActiveSchema,
+    recurrentTransactionMonthResponseSchema,
     recurrentTransactionResponseSchema,
     recurrentTransactionWireSchema,
     transactionResponseSchema,
@@ -55,6 +57,8 @@ type Resource = {
     notFound: string;
     /** What GET on the collection returns, when it is richer than `model`. */
     listModel?: z.ZodType;
+    /** The whole body of GET on the collection, when it is not a plain array. */
+    listEnvelope?: z.ZodType;
     /** Adds GET /{id}, for resources that expose a detail view. */
     detailModel?: z.ZodType;
 };
@@ -73,6 +77,7 @@ function crudPaths({
     model,
     notFound,
     listModel,
+    listEnvelope,
     detailModel,
 }: Resource) {
     const notFoundResponse = { description: notFound, ...json(errorSchema) };
@@ -88,7 +93,7 @@ function crudPaths({
                 responses: {
                     200: {
                         description: `The user's ${plural}`,
-                        ...json(z.array(listModel ?? model)),
+                        ...json(listEnvelope ?? z.array(listModel ?? model)),
                     },
                     401: unauthorized,
                 },
@@ -198,9 +203,39 @@ const resources: Resource[] = [
         }),
         notFound:
             "Recurrent transaction or account not found, or owned by another user",
+        listEnvelope: recurrentTransactionMonthResponseSchema.meta({
+            id: "RecurrentTransactionMonth",
+        }),
         detailModel: recurrentTransactionResponseSchema,
     },
 ];
+
+/** Routes outside the CRUD shape `crudPaths` generates. */
+const extraPaths = {
+    "/api/recurrent-transactions/{id}/active": {
+        patch: {
+            tags: ["Recurrent transactions"],
+            summary: "Pause or resume a recurrent transaction",
+            description:
+                "Resuming moves the generation cursor past every occurrence before today, so the period spent paused is not back-filled.",
+            security,
+            requestParams: { path: z.object({ id: z.uuid() }) },
+            requestBody: json(recurrentTransactionActiveSchema),
+            responses: {
+                200: {
+                    description: "The updated recurrent transaction",
+                    ...json(recurrentTransactionResponseSchema),
+                },
+                400: badRequest,
+                401: unauthorized,
+                404: {
+                    description: "Recurrent transaction not found, or owned by another user",
+                    ...json(errorSchema),
+                },
+            },
+        },
+    },
+};
 
 /**
  * This project's routes, described from the same zod schemas the routes parse
@@ -238,7 +273,7 @@ export async function buildOpenApiDocument(): Promise<Record<string, unknown>> {
                 },
             },
         },
-        paths: Object.assign({}, ...resources.map(crudPaths)),
+        paths: Object.assign({}, ...resources.map(crudPaths), extraPaths),
     });
 
     const authSpec = (await auth.api.generateOpenAPISchema()) as {

@@ -58,6 +58,8 @@ model RecurrentTransaction {
   startDate     DateTime
   endDate       DateTime?
   lastGeneratedDate DateTime?
+  /// False while paused: the sync skips the rule and it generates nothing.
+  active        Boolean             @default(true)
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   user          user                @relation(fields: [userId], references: [id], onDelete: Cascade)

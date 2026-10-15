@@ -27,6 +27,8 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
     const rules = await prisma.recurrentTransaction.findMany({
         where: {
             userId,
+            // A paused rule generates nothing until it is resumed.
+            active: true,
             startDate: { lte: now },
             ...(ruleId ? { id: ruleId } : {}),
         },

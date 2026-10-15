@@ -1,30 +1,152 @@
 import { prisma } from "../../../lib/prisma";
-import type { RecurrentTransaction } from "@generated/prisma/client";
+import { Prisma } from "@generated/prisma/client";
+import type { RecurrentTransaction, TransactionCategory } from "@generated/prisma/client";
 import { NotFoundError } from "../../errors";
 import type { RecurrentTransactionBody } from "../../schemas";
 import { assertAccountOwned, assertUpsertAllowed } from "../shared/shared";
-import { dayOfMonthOf, nextOccurrence } from "./schedule";
+import {
+    dayOfMonthOf,
+    lastOccurrenceBefore,
+    nextOccurrence,
+    occurrencesBetween,
+} from "./schedule";
 import { syncRecurrentTransactions } from "./sync";
 
-/** The stored rule plus the derived date the UI shows as "próxima". */
+const { Decimal } = Prisma;
+type Decimal = Prisma.Decimal;
+
+/**
+ * The stored rule plus the derived date the UI shows as "próxima". A paused
+ * rule has none: its cursor is frozen in the past until it is resumed.
+ */
 function withNextOccurrence(rule: RecurrentTransaction) {
-    return { ...rule, nextOccurrence: nextOccurrence(rule) };
+    return { ...rule, nextOccurrence: rule.active ? nextOccurrence(rule) : null };
 }
 
-/** The repeat day is never sent: it is read off the first occurrence. */
+/**
+ * The repeat day defaults to the first occurrence's day. It is sent
+ * explicitly only when that day does not exist in startDate's month - a rule
+ * on the 31st that begins in November.
+ */
 function toData(input: RecurrentTransactionBody) {
-    return { ...input, dayOfMonth: dayOfMonthOf(input.startDate) };
+    return { ...input, dayOfMonth: input.dayOfMonth ?? dayOfMonthOf(input.startDate) };
 }
 
+/** UTC midnight of the day `date` falls in - the occurrences' own clock. */
+function utcDay(date: Date, dayOffset = 0) {
+    return new Date(
+        Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset)
+    );
+}
+
+/** Rules by next occurrence; the ones with none (paused, ended) go last. */
+function byNextOccurrence(
+    a: { nextOccurrence: Date | null; name: string },
+    b: { nextOccurrence: Date | null; name: string }
+) {
+    if (a.nextOccurrence && b.nextOccurrence) {
+        return a.nextOccurrence.getTime() - b.nextOccurrence.getTime();
+    }
+    if (a.nextOccurrence || b.nextOccurrence) return a.nextOccurrence ? -1 : 1;
+    return a.name.localeCompare(b.name, "pt-BR");
+}
+
+/**
+ * Everything the Recorrentes page shows. The month figures are the current
+ * (UTC) month and count active rules only.
+ *
+ * An occurrence counts if it is still ahead (today onward) or if its row
+ * really exists. A past one without a row was skipped while the rule was
+ * paused, or its transaction was deleted - either way it did not happen.
+ */
 export async function listRecurrentTransactions(userId: string) {
     await syncRecurrentTransactions(userId);
 
-    const rules = await prisma.recurrentTransaction.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-    });
+    const now = new Date();
+    const today = utcDay(now);
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    const nextMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
 
-    return rules.map(withNextOccurrence);
+    const [rules, generatedRows] = await Promise.all([
+        prisma.recurrentTransaction.findMany({ where: { userId } }),
+        prisma.transaction.findMany({
+            where: {
+                userId,
+                recurrentTransactionId: { not: null },
+                date: { gte: monthStart, lt: nextMonthStart },
+            },
+            select: { recurrentTransactionId: true, date: true },
+        }),
+    ]);
+
+    const generated = new Set(
+        generatedRows.map((row) => `${row.recurrentTransactionId}|${row.date.getTime()}`)
+    );
+
+    let earnings = new Decimal(0);
+    let expenses = new Decimal(0);
+    let upcomingExpenses = new Decimal(0);
+    let futureTotal = new Decimal(0);
+    const byCategory = new Map<TransactionCategory, Decimal>();
+
+    const occurrences = rules
+        .filter((rule) => rule.active)
+        .flatMap((rule) => {
+            const isDeposit = rule.type === "RECURRENT_DEPOSIT";
+
+            return occurrencesBetween(rule, monthStart, nextMonthStart).flatMap((date) => {
+                const isGenerated = generated.has(`${rule.id}|${date.getTime()}`);
+                const upcoming = date >= today;
+                if (!upcoming && !isGenerated) return [];
+
+                if (isDeposit) {
+                    earnings = earnings.add(rule.amount);
+                } else {
+                    expenses = expenses.add(rule.amount);
+                    byCategory.set(
+                        rule.category,
+                        (byCategory.get(rule.category) ?? new Decimal(0)).add(rule.amount)
+                    );
+                    if (upcoming) upcomingExpenses = upcomingExpenses.add(rule.amount);
+                }
+                if (upcoming) {
+                    futureTotal = futureTotal.add(
+                        isDeposit ? rule.amount : rule.amount.negated()
+                    );
+                }
+
+                return [
+                    {
+                        date,
+                        recurrentTransactionId: rule.id,
+                        name: rule.name,
+                        type: isDeposit ? ("DEPOSIT" as const) : ("EXPENSE" as const),
+                        amount: rule.amount,
+                        category: rule.category,
+                        generated: isGenerated,
+                    },
+                ];
+            });
+        })
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+    const categories = [...byCategory]
+        .map(([category, amount]) => ({ category, amount }))
+        .sort((a, b) => b.amount.comparedTo(a.amount));
+
+    return {
+        month: monthStart.toISOString().slice(0, 7),
+        summary: {
+            earnings,
+            expenses,
+            total: earnings.minus(expenses),
+            upcomingExpenses,
+            futureTotal,
+        },
+        categories,
+        occurrences,
+        recurrentTransactions: rules.map(withNextOccurrence).sort(byNextOccurrence),
+    };
 }
 
 export async function getRecurrentTransactionById(id: string, userId: string) {
@@ -59,7 +181,8 @@ export async function createRecurrentTransaction(
 /**
  * Edits apply to future occurrences only. The generation cursor is kept, so
  * rows already created stay as they were and none is created twice - a moved
- * day simply takes effect from the next occurrence after the cursor.
+ * day simply takes effect from the next occurrence after the cursor. Pausing
+ * is its own endpoint, so an edit leaves `active` alone.
  */
 export async function upsertRecurrentTransaction(
     id: string,
@@ -89,6 +212,40 @@ export async function upsertRecurrentTransaction(
         recurrentTransaction: await getRecurrentTransactionById(id, userId),
         created: !existed,
     };
+}
+
+/**
+ * Pauses or resumes a rule. Resuming moves the cursor past every occurrence
+ * before today, so the months spent paused are not back-filled - "não gerará
+ * novos lançamentos até ser retomada". Today's occurrence, if any, is still
+ * generated by the sync that follows.
+ */
+export async function setRecurrentTransactionActive(
+    id: string,
+    active: boolean,
+    userId: string
+) {
+    const rule = await prisma.recurrentTransaction.findFirst({
+        where: { id, userId },
+    });
+
+    if (!rule) throw new NotFoundError("Recurrent transaction not found");
+
+    let lastGeneratedDate = rule.lastGeneratedDate;
+
+    if (active && !rule.active) {
+        const skipTo = lastOccurrenceBefore(rule, utcDay(new Date()));
+        if (skipTo && (!lastGeneratedDate || skipTo > lastGeneratedDate)) {
+            lastGeneratedDate = skipTo;
+        }
+    }
+
+    await prisma.recurrentTransaction.update({
+        where: { id },
+        data: { active, lastGeneratedDate },
+    });
+
+    return getRecurrentTransactionById(id, userId);
 }
 
 /**

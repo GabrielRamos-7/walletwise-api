@@ -54,6 +54,37 @@ function* pendingOccurrences(schedule: Schedule) {
     }
 }
 
+/**
+ * Every occurrence in [from, to), generated or not - the rule's own calendar,
+ * independent of the sync cursor.
+ */
+export function occurrencesBetween(schedule: Schedule, from: Date, to: Date): Date[] {
+    const found: Date[] = [];
+
+    for (let n = 0; n < MAX_OCCURRENCES; n++) {
+        const date = occurrenceDate(schedule, n);
+
+        if (date >= to || (schedule.endDate && date > schedule.endDate)) break;
+        if (date >= from) found.push(date);
+    }
+
+    return found;
+}
+
+/** The latest occurrence strictly before `date`, ignoring the cursor. */
+export function lastOccurrenceBefore(schedule: Schedule, date: Date): Date | null {
+    let last: Date | null = null;
+
+    for (let n = 0; n < MAX_OCCURRENCES; n++) {
+        const occurrence = occurrenceDate(schedule, n);
+
+        if (occurrence >= date || (schedule.endDate && occurrence > schedule.endDate)) break;
+        last = occurrence;
+    }
+
+    return last;
+}
+
 /** Every occurrence that has come due and has not been turned into a row. */
 export function dueOccurrences(schedule: Schedule, now: Date): Date[] {
     const due: Date[] = [];

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Goals
- * Savings goal a user is working towards.
+ * 
  */
 export type GoalsModel = runtime.Types.Result.DefaultSelection<Prisma.$GoalsPayload>
 

@@ -501,10 +501,6 @@ export type userUpdateOneRequiredWithoutSessionNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutSessionInput, Prisma.userUpdateWithoutSessionInput>, Prisma.userUncheckedUpdateWithoutSessionInput>
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type userCreateWithoutTransactionsInput = {
   id: string
   name: string
