@@ -30,6 +30,7 @@ export type CalendarEventMinAggregateOutputType = {
   title: string | null
   startTime: Date | null
   endTime: Date | null
+  color: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +41,7 @@ export type CalendarEventMaxAggregateOutputType = {
   title: string | null
   startTime: Date | null
   endTime: Date | null
+  color: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +52,7 @@ export type CalendarEventCountAggregateOutputType = {
   title: number
   startTime: number
   endTime: number
+  color: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,6 +65,7 @@ export type CalendarEventMinAggregateInputType = {
   title?: true
   startTime?: true
   endTime?: true
+  color?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +76,7 @@ export type CalendarEventMaxAggregateInputType = {
   title?: true
   startTime?: true
   endTime?: true
+  color?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +87,7 @@ export type CalendarEventCountAggregateInputType = {
   title?: true
   startTime?: true
   endTime?: true
+  color?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -165,6 +171,7 @@ export type CalendarEventGroupByOutputType = {
   title: string
   startTime: Date
   endTime: Date
+  color: string
   createdAt: Date
   updatedAt: Date
   _count: CalendarEventCountAggregateOutputType | null
@@ -196,6 +203,7 @@ export type CalendarEventWhereInput = {
   title?: Prisma.StringFilter<"CalendarEvent"> | string
   startTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   endTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
+  color?: Prisma.StringFilter<"CalendarEvent"> | string
   createdAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -207,6 +215,7 @@ export type CalendarEventOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
@@ -221,6 +230,7 @@ export type CalendarEventWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"CalendarEvent"> | string
   startTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   endTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
+  color?: Prisma.StringFilter<"CalendarEvent"> | string
   createdAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -232,6 +242,7 @@ export type CalendarEventOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CalendarEventCountOrderByAggregateInput
@@ -248,6 +259,7 @@ export type CalendarEventScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"CalendarEvent"> | string
   startTime?: Prisma.DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
   endTime?: Prisma.DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
+  color?: Prisma.StringWithAggregatesFilter<"CalendarEvent"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
 }
@@ -257,6 +269,7 @@ export type CalendarEventCreateInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutCalendarEventsInput
@@ -268,6 +281,7 @@ export type CalendarEventUncheckedCreateInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -277,6 +291,7 @@ export type CalendarEventUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutCalendarEventsNestedInput
@@ -288,6 +303,7 @@ export type CalendarEventUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -298,6 +314,7 @@ export type CalendarEventCreateManyInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -307,6 +324,7 @@ export type CalendarEventUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -317,6 +335,7 @@ export type CalendarEventUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -327,6 +346,7 @@ export type CalendarEventCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -337,6 +357,7 @@ export type CalendarEventMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -347,6 +368,7 @@ export type CalendarEventMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   startTime?: Prisma.SortOrder
   endTime?: Prisma.SortOrder
+  color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -408,6 +430,7 @@ export type CalendarEventCreateWithoutUserInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -417,6 +440,7 @@ export type CalendarEventUncheckedCreateWithoutUserInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -456,6 +480,7 @@ export type CalendarEventScalarWhereInput = {
   title?: Prisma.StringFilter<"CalendarEvent"> | string
   startTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   endTime?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
+  color?: Prisma.StringFilter<"CalendarEvent"> | string
   createdAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
 }
@@ -465,6 +490,7 @@ export type CalendarEventCreateManyUserInput = {
   title: string
   startTime: Date | string
   endTime: Date | string
+  color?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -474,6 +500,7 @@ export type CalendarEventUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -483,6 +510,7 @@ export type CalendarEventUncheckedUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -492,6 +520,7 @@ export type CalendarEventUncheckedUpdateManyWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -504,6 +533,7 @@ export type CalendarEventSelect<ExtArgs extends runtime.Types.Extensions.Interna
   title?: boolean
   startTime?: boolean
   endTime?: boolean
+  color?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -515,6 +545,7 @@ export type CalendarEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   title?: boolean
   startTime?: boolean
   endTime?: boolean
+  color?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -526,6 +557,7 @@ export type CalendarEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   title?: boolean
   startTime?: boolean
   endTime?: boolean
+  color?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -537,11 +569,12 @@ export type CalendarEventSelectScalar = {
   title?: boolean
   startTime?: boolean
   endTime?: boolean
+  color?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CalendarEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "startTime" | "endTime" | "createdAt" | "updatedAt", ExtArgs["result"]["calendarEvent"]>
+export type CalendarEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "startTime" | "endTime" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["calendarEvent"]>
 export type CalendarEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }
@@ -563,6 +596,10 @@ export type $CalendarEventPayload<ExtArgs extends runtime.Types.Extensions.Inter
     title: string
     startTime: Date
     endTime: Date
+    /**
+     * A palette token ("c5", "e-blue"…), never a hex, so events follow the theme.
+     */
+    color: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["calendarEvent"]>
@@ -994,6 +1031,7 @@ export interface CalendarEventFieldRefs {
   readonly title: Prisma.FieldRef<"CalendarEvent", 'String'>
   readonly startTime: Prisma.FieldRef<"CalendarEvent", 'DateTime'>
   readonly endTime: Prisma.FieldRef<"CalendarEvent", 'DateTime'>
+  readonly color: Prisma.FieldRef<"CalendarEvent", 'String'>
   readonly createdAt: Prisma.FieldRef<"CalendarEvent", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CalendarEvent", 'DateTime'>
 }

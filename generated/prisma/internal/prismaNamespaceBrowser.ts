@@ -158,6 +158,7 @@ export const CalendarEventScalarFieldEnum = {
   title: 'title',
   startTime: 'startTime',
   endTime: 'endTime',
+  color: 'color',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

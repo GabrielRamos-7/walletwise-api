@@ -4,6 +4,8 @@ import { auth } from "../lib/auth";
 import {
     accountResponseSchema,
     accountWireSchema,
+    calendarEventResponseSchema,
+    calendarEventWireSchema,
     goalDetailResponseSchema,
     goalResponseSchema,
     goalSummaryResponseSchema,
@@ -208,6 +210,15 @@ const resources: Resource[] = [
         }),
         detailModel: recurrentTransactionResponseSchema,
     },
+    {
+        base: "/api/calendar/events",
+        tag: "Calendar events",
+        noun: "calendar event",
+        plural: "calendar events",
+        input: calendarEventWireSchema.meta({ id: "CalendarEventInput" }),
+        model: calendarEventResponseSchema.meta({ id: "CalendarEvent" }),
+        notFound: "Event not found, or owned by another user",
+    },
 ];
 
 /** Routes outside the CRUD shape `crudPaths` generates. */
@@ -262,6 +273,7 @@ export async function buildOpenApiDocument(): Promise<Record<string, unknown>> {
                 description:
                     "Monthly/annual rules that generate DEPOSIT/EXPENSE transactions as they fall due",
             },
+            { name: "Calendar events", description: "Multi-day calendar event CRUD" },
             { name: "Auth", description: "better-auth endpoints" },
         ],
         components: {
