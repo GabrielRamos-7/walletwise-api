@@ -56,6 +56,8 @@ export const ModelName = {
   FinancialAccount: 'FinancialAccount',
   Goals: 'Goals',
   CalendarEvent: 'CalendarEvent',
+  ChatConversation: 'ChatConversation',
+  ChatMessage: 'ChatMessage',
   account: 'account',
   session: 'session',
   user: 'user',
@@ -164,6 +166,30 @@ export const CalendarEventScalarFieldEnum = {
 } as const
 
 export type CalendarEventScalarFieldEnum = (typeof CalendarEventScalarFieldEnum)[keyof typeof CalendarEventScalarFieldEnum]
+
+
+export const ChatConversationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  lastInteractionId: 'lastInteractionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatConversationScalarFieldEnum = (typeof ChatConversationScalarFieldEnum)[keyof typeof ChatConversationScalarFieldEnum]
+
+
+export const ChatMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  status: 'status',
+  role: 'role',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
 
 
 export const AccountScalarFieldEnum = {

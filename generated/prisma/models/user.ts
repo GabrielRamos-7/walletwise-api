@@ -200,6 +200,7 @@ export type userWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"user"> | Date | string
   account?: Prisma.AccountListRelationFilter
   session?: Prisma.SessionListRelationFilter
+  ChatConversation?: Prisma.ChatConversationListRelationFilter
   financialAccounts?: Prisma.FinancialAccountListRelationFilter
   goals?: Prisma.GoalsListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
@@ -217,6 +218,7 @@ export type userOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   account?: Prisma.accountOrderByRelationAggregateInput
   session?: Prisma.sessionOrderByRelationAggregateInput
+  ChatConversation?: Prisma.ChatConversationOrderByRelationAggregateInput
   financialAccounts?: Prisma.FinancialAccountOrderByRelationAggregateInput
   goals?: Prisma.GoalsOrderByRelationAggregateInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
@@ -237,6 +239,7 @@ export type userWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"user"> | Date | string
   account?: Prisma.AccountListRelationFilter
   session?: Prisma.SessionListRelationFilter
+  ChatConversation?: Prisma.ChatConversationListRelationFilter
   financialAccounts?: Prisma.FinancialAccountListRelationFilter
   goals?: Prisma.GoalsListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
@@ -280,6 +283,7 @@ export type userCreateInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
@@ -297,6 +301,7 @@ export type userUncheckedCreateInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
@@ -314,6 +319,7 @@ export type userUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
@@ -331,6 +337,7 @@ export type userUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -473,6 +480,20 @@ export type userUpdateOneRequiredWithoutCalendarEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutCalendarEventsInput, Prisma.userUpdateWithoutCalendarEventsInput>, Prisma.userUncheckedUpdateWithoutCalendarEventsInput>
 }
 
+export type userCreateNestedOneWithoutChatConversationInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutChatConversationInput, Prisma.userUncheckedCreateWithoutChatConversationInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutChatConversationInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutChatConversationNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutChatConversationInput, Prisma.userUncheckedCreateWithoutChatConversationInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutChatConversationInput
+  upsert?: Prisma.userUpsertWithoutChatConversationInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutChatConversationInput, Prisma.userUpdateWithoutChatConversationInput>, Prisma.userUncheckedUpdateWithoutChatConversationInput>
+}
+
 export type userCreateNestedOneWithoutAccountInput = {
   create?: Prisma.XOR<Prisma.userCreateWithoutAccountInput, Prisma.userUncheckedCreateWithoutAccountInput>
   connectOrCreate?: Prisma.userCreateOrConnectWithoutAccountInput
@@ -511,6 +532,7 @@ export type userCreateWithoutTransactionsInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutUserInput
@@ -527,6 +549,7 @@ export type userUncheckedCreateWithoutTransactionsInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedCreateNestedManyWithoutUserInput
@@ -559,6 +582,7 @@ export type userUpdateWithoutTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutUserNestedInput
@@ -575,6 +599,7 @@ export type userUncheckedUpdateWithoutTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -591,6 +616,7 @@ export type userCreateWithoutRecurrentTransactionsInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
@@ -607,6 +633,7 @@ export type userUncheckedCreateWithoutRecurrentTransactionsInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
@@ -639,6 +666,7 @@ export type userUpdateWithoutRecurrentTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
@@ -655,6 +683,7 @@ export type userUncheckedUpdateWithoutRecurrentTransactionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -671,6 +700,7 @@ export type userCreateWithoutFinancialAccountsInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutUserInput
@@ -687,6 +717,7 @@ export type userUncheckedCreateWithoutFinancialAccountsInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedCreateNestedManyWithoutUserInput
@@ -719,6 +750,7 @@ export type userUpdateWithoutFinancialAccountsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutUserNestedInput
@@ -735,6 +767,7 @@ export type userUncheckedUpdateWithoutFinancialAccountsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -751,6 +784,7 @@ export type userCreateWithoutGoalsInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutUserInput
@@ -767,6 +801,7 @@ export type userUncheckedCreateWithoutGoalsInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedCreateNestedManyWithoutUserInput
@@ -799,6 +834,7 @@ export type userUpdateWithoutGoalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutUserNestedInput
@@ -815,6 +851,7 @@ export type userUncheckedUpdateWithoutGoalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -831,6 +868,7 @@ export type userCreateWithoutCalendarEventsInput = {
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
@@ -847,6 +885,7 @@ export type userUncheckedCreateWithoutCalendarEventsInput = {
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
@@ -879,6 +918,7 @@ export type userUpdateWithoutCalendarEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
@@ -895,10 +935,95 @@ export type userUncheckedUpdateWithoutCalendarEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutChatConversationInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt: Date | string
+  account?: Prisma.accountCreateNestedManyWithoutUserInput
+  session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutChatConversationInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt: Date | string
+  account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
+  session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  recurrentTransactions?: Prisma.RecurrentTransactionUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutChatConversationInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutChatConversationInput, Prisma.userUncheckedCreateWithoutChatConversationInput>
+}
+
+export type userUpsertWithoutChatConversationInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutChatConversationInput, Prisma.userUncheckedUpdateWithoutChatConversationInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutChatConversationInput, Prisma.userUncheckedCreateWithoutChatConversationInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutChatConversationInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutChatConversationInput, Prisma.userUncheckedUpdateWithoutChatConversationInput>
+}
+
+export type userUpdateWithoutChatConversationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.accountUpdateManyWithoutUserNestedInput
+  session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutChatConversationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
+  session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  recurrentTransactions?: Prisma.RecurrentTransactionUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutAccountInput = {
@@ -910,6 +1035,7 @@ export type userCreateWithoutAccountInput = {
   createdAt?: Date | string
   updatedAt: Date | string
   session?: Prisma.sessionCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
@@ -926,6 +1052,7 @@ export type userUncheckedCreateWithoutAccountInput = {
   createdAt?: Date | string
   updatedAt: Date | string
   session?: Prisma.sessionUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
@@ -958,6 +1085,7 @@ export type userUpdateWithoutAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.sessionUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
@@ -974,6 +1102,7 @@ export type userUncheckedUpdateWithoutAccountInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   session?: Prisma.sessionUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -990,6 +1119,7 @@ export type userCreateWithoutSessionInput = {
   createdAt?: Date | string
   updatedAt: Date | string
   account?: Prisma.accountCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
@@ -1006,6 +1136,7 @@ export type userUncheckedCreateWithoutSessionInput = {
   createdAt?: Date | string
   updatedAt: Date | string
   account?: Prisma.accountUncheckedCreateNestedManyWithoutUserInput
+  ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
   goals?: Prisma.GoalsUncheckedCreateNestedManyWithoutUserInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
@@ -1038,6 +1169,7 @@ export type userUpdateWithoutSessionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
@@ -1054,6 +1186,7 @@ export type userUncheckedUpdateWithoutSessionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.accountUncheckedUpdateManyWithoutUserNestedInput
+  ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
   goals?: Prisma.GoalsUncheckedUpdateManyWithoutUserNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
@@ -1069,6 +1202,7 @@ export type userUncheckedUpdateWithoutSessionInput = {
 export type UserCountOutputType = {
   account: number
   session: number
+  ChatConversation: number
   financialAccounts: number
   goals: number
   transactions: number
@@ -1079,6 +1213,7 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | UserCountOutputTypeCountAccountArgs
   session?: boolean | UserCountOutputTypeCountSessionArgs
+  ChatConversation?: boolean | UserCountOutputTypeCountChatConversationArgs
   financialAccounts?: boolean | UserCountOutputTypeCountFinancialAccountsArgs
   goals?: boolean | UserCountOutputTypeCountGoalsArgs
   transactions?: boolean | UserCountOutputTypeCountTransactionsArgs
@@ -1108,6 +1243,13 @@ export type UserCountOutputTypeCountAccountArgs<ExtArgs extends runtime.Types.Ex
  */
 export type UserCountOutputTypeCountSessionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.sessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountChatConversationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatConversationWhereInput
 }
 
 /**
@@ -1156,6 +1298,7 @@ export type userSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   account?: boolean | Prisma.user$accountArgs<ExtArgs>
   session?: boolean | Prisma.user$sessionArgs<ExtArgs>
+  ChatConversation?: boolean | Prisma.user$ChatConversationArgs<ExtArgs>
   financialAccounts?: boolean | Prisma.user$financialAccountsArgs<ExtArgs>
   goals?: boolean | Prisma.user$goalsArgs<ExtArgs>
   transactions?: boolean | Prisma.user$transactionsArgs<ExtArgs>
@@ -1198,6 +1341,7 @@ export type userOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type userInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.user$accountArgs<ExtArgs>
   session?: boolean | Prisma.user$sessionArgs<ExtArgs>
+  ChatConversation?: boolean | Prisma.user$ChatConversationArgs<ExtArgs>
   financialAccounts?: boolean | Prisma.user$financialAccountsArgs<ExtArgs>
   goals?: boolean | Prisma.user$goalsArgs<ExtArgs>
   transactions?: boolean | Prisma.user$transactionsArgs<ExtArgs>
@@ -1213,6 +1357,7 @@ export type $userPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     account: Prisma.$accountPayload<ExtArgs>[]
     session: Prisma.$sessionPayload<ExtArgs>[]
+    ChatConversation: Prisma.$ChatConversationPayload<ExtArgs>[]
     financialAccounts: Prisma.$FinancialAccountPayload<ExtArgs>[]
     goals: Prisma.$GoalsPayload<ExtArgs>[]
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
@@ -1623,6 +1768,7 @@ export interface Prisma__userClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   account<T extends Prisma.user$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$accountArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$accountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   session<T extends Prisma.user$sessionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$sessionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$sessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ChatConversation<T extends Prisma.user$ChatConversationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$ChatConversationArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financialAccounts<T extends Prisma.user$financialAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$financialAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goals<T extends Prisma.user$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.user$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2102,6 +2248,30 @@ export type user$sessionArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
+}
+
+/**
+ * user.ChatConversation
+ */
+export type user$ChatConversationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatConversation
+   */
+  select?: Prisma.ChatConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatConversation
+   */
+  omit?: Prisma.ChatConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatConversationInclude<ExtArgs> | null
+  where?: Prisma.ChatConversationWhereInput
+  orderBy?: Prisma.ChatConversationOrderByWithRelationInput | Prisma.ChatConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ChatConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatConversationScalarFieldEnum | Prisma.ChatConversationScalarFieldEnum[]
 }
 
 /**

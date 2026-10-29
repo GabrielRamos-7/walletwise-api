@@ -45,6 +45,16 @@ export type Goals = Prisma.GoalsModel
  */
 export type CalendarEvent = Prisma.CalendarEventModel
 /**
+ * Model ChatConversation
+ * 
+ */
+export type ChatConversation = Prisma.ChatConversationModel
+/**
+ * Model ChatMessage
+ * 
+ */
+export type ChatMessage = Prisma.ChatMessageModel
+/**
  * Model account
  * 
  */

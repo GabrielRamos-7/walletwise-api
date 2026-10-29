@@ -12,6 +12,7 @@ import { buildOpenApiDocument } from "./openapi";
 import { dashboardRoute } from "./routes/dashboard/dashboard-route";
 import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
+import { aiRoutes } from "./routes/ai/ai";
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.use("/api/goals", goalsRoutes);
 app.use("/api/dashboard", dashboardRoute)
 app.use("/api/calendar", calendarRouter)
 app.use("/api/recurrent-transactions", recurrentTransactionsRoutes)
+app.use("/api/ai", aiRoutes)
 
 
 // Error Middleware
