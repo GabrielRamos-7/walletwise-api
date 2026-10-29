@@ -5,9 +5,10 @@ import { GoogleGenAI } from '@google/genai';
 import "dotenv/config"  
 import { prisma } from "../../../lib/prisma";
 import { aiMessageSchema } from "../../schemas/ai";
-import { NotFoundError } from "../../errors";
+import { NotFoundError, ValidationError } from "../../errors";
 import { interactionTools } from "./tools/tool-declarations";
 import { toolExecutors } from "./tools/tool-executors";
+import { todayIso } from "./tools/tool-helpers";
 import { SYSTEM_PROMPT } from "./system-prompt";
 
 export const aiRoutes = Router();
@@ -50,9 +51,17 @@ async function runTool(call: PendingCall, userId: string): Promise<FunctionResul
             is_error: true,
             result: JSON.stringify({
                 error: error instanceof Error ? error.message : "Tool failed",
+                // A ValidationError's message is just "Invalid request"; the
+                // fields that failed are what lets the model correct itself.
+                ...(error instanceof ValidationError && { issues: error.issues }),
             }),
         };
     }
+}
+
+/** Rebuilt per request: the model has no clock, and "yesterday" needs one. */
+function systemInstruction() {
+    return `${SYSTEM_PROMPT}\n\nToday is ${todayIso()} (YYYY-MM-DD).`
 }
 
 function sendEvent(
@@ -143,7 +152,7 @@ aiRoutes.post("/sendMessage", async (req, res, next) => {
             const stream = await gemini.interactions.create({
                 model: "gemini-3.8-flash",
                 input,
-                system_instruction: SYSTEM_PROMPT,
+                system_instruction: systemInstruction(),
                 tools: interactionTools,
                 previous_interaction_id: previousInteractionId,
                 stream: true,
