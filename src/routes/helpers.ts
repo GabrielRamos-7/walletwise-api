@@ -2,16 +2,22 @@ import type { Request } from "express";
 import { fromNodeHeaders } from "better-auth/node";
 import type { z } from "zod";
 import { auth } from "../../lib/auth";
+import { setRequestTimeZone } from "../../lib/dates";
 import { UnauthorizedError, ValidationError } from "../errors";
 import { idParamSchema } from "../schemas";
 
-/** Resolves the session, or rejects the request. */
+/**
+ * Resolves the session, or rejects the request. Also hands the user's time
+ * zone to the request scope, so `today()` is their day from here on.
+ */
 export async function requireUserId(req: Request): Promise<string> {
     const session = await auth.api.getSession({
         headers: fromNodeHeaders(req.headers),
     });
 
     if (!session) throw new UnauthorizedError();
+
+    setRequestTimeZone(session.user.timeZone);
 
     return session.user.id;
 }

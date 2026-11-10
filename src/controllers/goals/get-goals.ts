@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma";
+import { calendarDayOf, today } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import { NotFoundError } from "../../errors";
 
@@ -35,18 +36,24 @@ export type TimeLeft = {
 };
 
 
+/*
+ * Every date below is a calendar day stored as UTC midnight - the deadline,
+ * `today` and `createdAt` reduced to its day - so they compare on UTC fields.
+ * Local getters on the deadline, or a raw instant against it, would make it
+ * fall a day early west of GMT.
+ */
 function wholeMonthsBetween(from: Date, to: Date): number {
     const months =
-        (to.getFullYear() - from.getFullYear()) * 12 +
-        (to.getMonth() - from.getMonth());
+        (to.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+        (to.getUTCMonth() - from.getUTCMonth());
 
     // A part month does not count: 31 Jan -> 28 Feb is zero whole months.
-    return to.getDate() < from.getDate() ? months - 1 : months;
+    return to.getUTCDate() < from.getUTCDate() ? months - 1 : months;
 }
 
-/** Days remaining, rounded up so a deadline later today still reads as 1. */
+/** Whole days from one day to another: 0 on the deadline itself. */
 function daysBetween(from: Date, to: Date): number {
-    return Math.ceil((to.getTime() - from.getTime()) / DAY_MS);
+    return Math.round((to.getTime() - from.getTime()) / DAY_MS);
 }
 
 /**
@@ -67,27 +74,28 @@ function remainingAmount(goal: GoalRow): Decimal {
 }
 
 
-function timeLeft(deadline: Date | null, now: Date): TimeLeft | null {
+/** The deadline day itself is still in time; overdue starts the day after. */
+function timeLeft(deadline: Date | null, today: Date): TimeLeft | null {
     if (!deadline) return null;
 
-    const days = daysBetween(now, deadline);
+    const days = daysBetween(today, deadline);
 
-    if (days <= 0) return { unit: "WEEKS", value: 0, days, overdue: true };
+    if (days < 0) return { unit: "WEEKS", value: 0, days, overdue: true };
 
-    const months = wholeMonthsBetween(now, deadline);
+    const months = wholeMonthsBetween(today, deadline);
 
     return months >= 1
         ? { unit: "MONTHS", value: months, days, overdue: false }
         : {
               unit: "WEEKS",
-              value: Math.ceil(days / DAYS_PER_WEEK),
+              value: Math.max(1, Math.ceil(days / DAYS_PER_WEEK)),
               days,
               overdue: false,
           };
 }
 
 
-function contributions(goal: GoalRow, now: Date) {
+function contributions(goal: GoalRow, today: Date) {
     if (!goal.deadline) {
         return {
             requiredMonthlyContribution: null,
@@ -101,15 +109,16 @@ function contributions(goal: GoalRow, now: Date) {
 
     // Floored at one period: a goal due this month - or already overdue -
     // needs the whole remainder now, and must not divide by zero.
-    const monthsLeft = Math.max(1, wholeMonthsBetween(now, goal.deadline));
+    const monthsLeft = Math.max(1, wholeMonthsBetween(today, goal.deadline));
     const weeksLeft = Math.max(
         1,
-        Math.ceil(daysBetween(now, goal.deadline) / DAYS_PER_WEEK)
+        Math.ceil(daysBetween(today, goal.deadline) / DAYS_PER_WEEK)
     );
 
+    const created = calendarDayOf(goal.createdAt);
     const totalMonths = Math.max(
         1,
-        wholeMonthsBetween(goal.createdAt, goal.deadline)
+        wholeMonthsBetween(created, goal.deadline)
     );
     const plannedMonthly = new Decimal(goal.targetAmount).dividedBy(
         totalMonths
@@ -117,7 +126,7 @@ function contributions(goal: GoalRow, now: Date) {
 
     const monthsElapsed = Math.min(
         totalMonths,
-        Math.max(1, wholeMonthsBetween(goal.createdAt, now) + 1)
+        Math.max(1, wholeMonthsBetween(created, today) + 1)
     );
 
     return {
@@ -131,11 +140,11 @@ function contributions(goal: GoalRow, now: Date) {
 }
 
 /** The goal row plus everything derived from it that both endpoints return. */
-function summarise<T extends GoalRow>(goal: T, now: Date) {
+function summarise<T extends GoalRow>(goal: T, today: Date) {
     return {
         ...goal,
-        timeLeft: timeLeft(goal.deadline, now),
-        ...contributions(goal, now),
+        timeLeft: timeLeft(goal.deadline, today),
+        ...contributions(goal, today),
     };
 }
 
@@ -158,8 +167,8 @@ export async function getGoals(userId: string) {
     );
 
     // One clock for the whole list, so every row is measured from the same
-    // instant and two goals with the same deadline can't disagree.
-    const now = new Date();
+    // day and two goals with the same deadline can't disagree.
+    const day = today();
 
     return goals.map((goal) =>
         summarise(
@@ -170,7 +179,7 @@ export async function getGoals(userId: string) {
                     new Decimal(sums.get(goal.id) ?? 0)
                 ),
             },
-            now
+            day
         )
     );
 }
@@ -207,7 +216,6 @@ export async function getGoalById(id: string, userId: string) {
         currentAmount: currentAmountOf(goal, contributed),
     };
 
-    const now = new Date();
     const target = new Decimal(goal.targetAmount);
 
     const completionPercentage = target.isZero()
@@ -219,7 +227,7 @@ export async function getGoalById(id: string, userId: string) {
               .toNumber();
 
     return {
-        ...summarise(withBalance, now),
+        ...summarise(withBalance, today()),
         remainingAmount: remainingAmount(withBalance),
         completionPercentage,
         contributions,

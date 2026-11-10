@@ -85,12 +85,15 @@ export function lastOccurrenceBefore(schedule: Schedule, date: Date): Date | nul
     return last;
 }
 
-/** Every occurrence that has come due and has not been turned into a row. */
-export function dueOccurrences(schedule: Schedule, now: Date): Date[] {
+/**
+ * Every occurrence that has come due and has not been turned into a row.
+ * `today` is a stored-style date (UTC midnight), not an instant.
+ */
+export function dueOccurrences(schedule: Schedule, today: Date): Date[] {
     const due: Date[] = [];
 
     for (const date of pendingOccurrences(schedule)) {
-        if (date > now) break;
+        if (date > today) break;
         due.push(date);
     }
 

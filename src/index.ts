@@ -1,6 +1,7 @@
 import express from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
+import { timeZoneScope } from "../lib/dates";
 import cors from "cors"
 import "dotenv/config"
 import { apiReference } from "@scalar/express-api-reference";
@@ -54,6 +55,9 @@ if (process.env.NODE_ENV !== "production") {
 
 
 //Routes
+// After express.json(): body parsing resumes from stream callbacks, which
+// would drop a scope opened before it.
+app.use(timeZoneScope);
 app.use("/api/transactions", transactionsRoutes);
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/goals", goalsRoutes);

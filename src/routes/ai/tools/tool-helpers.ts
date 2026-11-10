@@ -1,5 +1,6 @@
 import { PaymentMethod, TransactionCategory } from "@generated/prisma/enums";
 import { listAccounts } from "../../../controllers/accounts/accounts";
+import { today } from "../../../../lib/dates";
 import type { ToolArgs } from "./define-tool";
 
 /**
@@ -36,10 +37,7 @@ export function withoutEmpty(args: ToolArgs): ToolArgs {
 
 /** Today as YYYY-MM-DD, for tools whose date the model may omit. */
 export function todayIso() {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${now.getFullYear()}-${month}-${day}`;
+    return isoDay(today());
 }
 
 /** The current month as YYYY-MM. */

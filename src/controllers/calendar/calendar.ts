@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma";
+import { today as todayDate } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import type { RecurrenceFrequency, TransactionType } from "@generated/prisma/enums";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
@@ -75,8 +76,8 @@ export async function getCalendarData(query: { month: string; }, userId: string)
 
     await syncRecurrentTransactions(userId)
 
-    const now = new Date()
-    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    // The user's day; the UTC one is already tomorrow by evening west of GMT.
+    const today = todayDate()
 
     const [transactions, rules, events, goals] = await Promise.all([
         prisma.transaction.findMany({

@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma";
+import { parseIsoDay, today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import { listAccounts } from "../accounts/accounts";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
@@ -41,34 +42,29 @@ type chartTransactions = {
     expenses: Decimal
     total: Decimal
 }
-function parseLocalDate(isoDate: string, dayOffset = 0) {
-    const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number]
-    return new Date(year, month - 1, day + dayOffset)
-}
-
 export async function getDashboardData(query: input, userId: string) {
    const {monthCategoryChart,monthLineChart,accountId,rangeType,lineRangeStartDate,lineRangeEndDate,categoryRangeStartDate,categoryRangeEndDate} = query
     const [categoryChartYear, categoryMonth] = monthCategoryChart.split("-").map(Number) as [number, number]
     const [lineChartYear, lineMonth] = monthLineChart.split("-").map(Number) as [number, number]
 
-    let startLineChartDate = new Date(lineChartYear, lineMonth - DEFAULT_LINE_MONTHS, 1)
-    let endLineChartDate = new Date(lineChartYear, lineMonth, 1)
+    let startLineChartDate = utcDay(lineChartYear, lineMonth - DEFAULT_LINE_MONTHS, 1)
+    let endLineChartDate = utcDay(lineChartYear, lineMonth, 1)
     if (rangeType === "DAILY"){
-        startLineChartDate = new Date(lineChartYear, lineMonth - 1, 1)
-        endLineChartDate = new Date(lineChartYear, lineMonth, 1)
+        startLineChartDate = utcDay(lineChartYear, lineMonth - 1, 1)
+        endLineChartDate = utcDay(lineChartYear, lineMonth, 1)
     }
 
-    let startCategoryDate = new Date(categoryChartYear, categoryMonth - 1, 1)
-    let endCategoryDate = new Date(categoryChartYear, categoryMonth, 1)
+    let startCategoryDate = utcDay(categoryChartYear, categoryMonth - 1, 1)
+    let endCategoryDate = utcDay(categoryChartYear, categoryMonth, 1)
 
     if (lineRangeStartDate && lineRangeEndDate){
-        startLineChartDate = parseLocalDate(lineRangeStartDate)
-        endLineChartDate = parseLocalDate(lineRangeEndDate, 1)
+        startLineChartDate = parseIsoDay(lineRangeStartDate)
+        endLineChartDate = parseIsoDay(lineRangeEndDate, 1)
     }
 
     if (categoryRangeStartDate && categoryRangeEndDate){
-        startCategoryDate = parseLocalDate(categoryRangeStartDate)
-        endCategoryDate = parseLocalDate(categoryRangeEndDate, 1)
+        startCategoryDate = parseIsoDay(categoryRangeStartDate)
+        endCategoryDate = parseIsoDay(categoryRangeEndDate, 1)
     }
 
 
@@ -85,9 +81,9 @@ export async function getDashboardData(query: input, userId: string) {
         : Prisma.empty
     const accountWhere = accountId ? { accountId } : {}
 
-    const now = new Date()
-    const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+    const day = today()
+    const currentMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth(), 1)
+    const nextMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)
 
     // Before any read, so due recurrences count in the balances and charts.
     await syncRecurrentTransactions(userId)

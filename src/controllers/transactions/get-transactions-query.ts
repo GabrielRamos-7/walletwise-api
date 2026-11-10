@@ -1,5 +1,6 @@
 import { Decimal } from "@prisma/client/runtime/index-browser";
 import { prisma } from "../../../lib/prisma";
+import { parseIsoDay, utcDay } from "../../../lib/dates";
 import type { Transaction } from "@generated/prisma/browser";
 import { listAccounts } from "../accounts/accounts";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
@@ -12,29 +13,19 @@ type input = {
     rangeEndDate?: string | undefined
 }
 
-/**
- * Turns a "YYYY-MM-DD" query param into local midnight. `new Date(string)`
- * would parse it as UTC, which would not line up with the month boundaries
- * built from `new Date(year, month, day)`.
- */
-function parseLocalDate(isoDate: string, dayOffset = 0) {
-    const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number]
-    return new Date(year, month - 1, day + dayOffset)
-}
-
 export async function getTransactionsQuery(query: input, userId:string){
     const {month,financialAccountName,monthsBack,rangeStartDate,rangeEndDate} = query
     const [year, monthNumber] = month.split("-").map(Number) as [number, number]
 
-    let startDate = new Date(year, monthNumber - monthsBack, 1)
-    let endDate = new Date(year, monthNumber, 1)
+    let startDate = utcDay(year, monthNumber - monthsBack, 1)
+    let endDate = utcDay(year, monthNumber, 1)
     if (rangeStartDate && rangeEndDate){
-        startDate = parseLocalDate(rangeStartDate)
-        endDate = parseLocalDate(rangeEndDate, 1)
+        startDate = parseIsoDay(rangeStartDate)
+        endDate = parseIsoDay(rangeEndDate, 1)
     }
 
-    const previousStartDate = new Date(year, monthNumber -2, 1)
-    const previousEndDate = new Date(year,monthNumber - 1, 1)
+    const previousStartDate = utcDay(year, monthNumber -2, 1)
+    const previousEndDate = utcDay(year,monthNumber - 1, 1)
 
    
     const comparesToPreviousMonth =

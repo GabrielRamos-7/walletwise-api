@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma";
+import { today } from "../../../lib/dates";
 import type { TransactionType } from "@generated/prisma/enums";
 import { applyBalanceLegs, balanceLegs } from "../shared/shared";
 import { dueOccurrences } from "./schedule";
@@ -22,20 +23,22 @@ function generatedType(type: TransactionType): TransactionType {
  * Pass `ruleId` to sync a single rule, e.g. right after creating it.
  */
 export async function syncRecurrentTransactions(userId: string, ruleId?: string) {
-    const now = new Date();
+    // The user's day, not the instant: against UTC-midnight occurrences, the
+    // instant would make tomorrow's come due in the evening west of GMT.
+    const day = today();
 
     const rules = await prisma.recurrentTransaction.findMany({
         where: {
             userId,
             // A paused rule generates nothing until it is resumed.
             active: true,
-            startDate: { lte: now },
+            startDate: { lte: day },
             ...(ruleId ? { id: ruleId } : {}),
         },
     });
 
     for (const rule of rules) {
-        const due = dueOccurrences(rule, now);
+        const due = dueOccurrences(rule, day);
         const newest = due.at(-1);
 
         if (!newest) continue;

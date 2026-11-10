@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma";
+import { today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import type { RecurrentTransaction, TransactionCategory } from "@generated/prisma/client";
 import { NotFoundError } from "../../errors";
@@ -32,13 +33,6 @@ function toData(input: RecurrentTransactionBody) {
     return { ...input, dayOfMonth: input.dayOfMonth ?? dayOfMonthOf(input.startDate) };
 }
 
-/** UTC midnight of the day `date` falls in - the occurrences' own clock. */
-function utcDay(date: Date, dayOffset = 0) {
-    return new Date(
-        Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset)
-    );
-}
-
 /** Rules by next occurrence; the ones with none (paused, ended) go last. */
 function byNextOccurrence(
     a: { nextOccurrence: Date | null; name: string },
@@ -52,8 +46,8 @@ function byNextOccurrence(
 }
 
 /**
- * Everything the Recorrentes page shows. The month figures are the current
- * (UTC) month and count active rules only.
+ * Everything the Recorrentes page shows. The month figures are the user's
+ * current month and count active rules only.
  *
  * An occurrence counts if it is still ahead (today onward) or if its row
  * really exists. A past one without a row was skipped while the rule was
@@ -62,10 +56,9 @@ function byNextOccurrence(
 export async function listRecurrentTransactions(userId: string) {
     await syncRecurrentTransactions(userId);
 
-    const now = new Date();
-    const today = utcDay(now);
-    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-    const nextMonthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+    const day = today();
+    const monthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth(), 1);
+    const nextMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth() + 1, 1);
 
     const [rules, generatedRows] = await Promise.all([
         prisma.recurrentTransaction.findMany({ where: { userId } }),
@@ -96,7 +89,7 @@ export async function listRecurrentTransactions(userId: string) {
 
             return occurrencesBetween(rule, monthStart, nextMonthStart).flatMap((date) => {
                 const isGenerated = generated.has(`${rule.id}|${date.getTime()}`);
-                const upcoming = date >= today;
+                const upcoming = date >= day;
                 if (!upcoming && !isGenerated) return [];
 
                 if (isDeposit) {
@@ -234,7 +227,7 @@ export async function setRecurrentTransactionActive(
     let lastGeneratedDate = rule.lastGeneratedDate;
 
     if (active && !rule.active) {
-        const skipTo = lastOccurrenceBefore(rule, utcDay(new Date()));
+        const skipTo = lastOccurrenceBefore(rule, today());
         if (skipTo && (!lastGeneratedDate || skipTo > lastGeneratedDate)) {
             lastGeneratedDate = skipTo;
         }

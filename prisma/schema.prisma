@@ -256,6 +256,9 @@ model user {
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
+  /// IANA zone the user's "today" is read in; the frontend keeps it in step
+  /// with the browser.
+  timeZone      String    @default("America/Sao_Paulo")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime
   account       account[]
