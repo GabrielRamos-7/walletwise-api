@@ -4,7 +4,11 @@ import { parseId, parseWith, requireUserId } from "../helpers";
 import { GoogleGenAI } from '@google/genai';
 import "dotenv/config"  
 import { prisma } from "../../../lib/prisma";
-import { aiMessageSchema } from "../../schemas/ai";
+import {
+    aiMessageSchema,
+    conversationParamSchema,
+    conversationTitleSchema,
+} from "../../schemas/ai";
 import { NotFoundError, ValidationError } from "../../errors";
 import { interactionTools } from "./tools/tool-declarations";
 import { toolExecutors } from "./tools/tool-executors";
@@ -59,6 +63,22 @@ async function runTool(call: PendingCall, userId: string): Promise<FunctionResul
     }
 }
 
+/**
+ * A list title from the first message: whitespace collapsed, trailing ?!.
+ * dropped, cut at a word boundary to 40 characters, first letter capitalised.
+ * The frontend applies the same rule to its optimistic entry.
+ */
+function conversationTitle(message: string) {
+    let title = message.replace(/\s+/g, " ").trim().replace(/[?!.]+$/, "");
+    if (title.length > 40) {
+        title = title.slice(0, 40);
+        const lastSpace = title.lastIndexOf(" ");
+        if (lastSpace > 20) title = title.slice(0, lastSpace);
+        title += "…";
+    }
+    return title.charAt(0).toUpperCase() + title.slice(1);
+}
+
 /** Rebuilt per request: the model has no clock, and "yesterday" needs one. */
 function systemInstruction() {
     return `${SYSTEM_PROMPT}\n\nToday is ${todayIso()} (YYYY-MM-DD).`
@@ -107,7 +127,7 @@ aiRoutes.post("/sendMessage", async (req, res, next) => {
             conversation = await prisma.chatConversation.create({
                 data: {
                     userId,
-                    title: message.slice(0, 50), // Use the first 50 characters of the message as the title
+                    title: conversationTitle(message),
                     messages:{
                         create: {
                             role: "USER",
@@ -303,5 +323,46 @@ aiRoutes.get("/:id/messages", async (req,res,next)=>{
    } catch (error) {
     next(error)
    }
+})
+
+
+aiRoutes.patch("/:id", async (req, res, next) => {
+    try {
+        const userId = await requireUserId(req);
+        const { id } = parseWith(conversationParamSchema, req.params);
+        const { title } = parseWith(conversationTitleSchema, req.body);
+
+        // Scoped by userId, so a foreign conversation reads as missing.
+        const { count } = await prisma.chatConversation.updateMany({
+            where: { id, userId },
+            data: { title },
+        })
+        if (count === 0) throw new NotFoundError("Conversation not found")
+
+        res.json(await prisma.chatConversation.findUniqueOrThrow({
+            where: { id },
+            select: { id: true, title: true, createdAt: true, updatedAt: true },
+        }))
+    } catch (error) {
+        next(error)
+    }
+})
+
+
+aiRoutes.delete("/:id", async (req, res, next) => {
+    try {
+        const userId = await requireUserId(req);
+        const { id } = parseWith(conversationParamSchema, req.params);
+
+        // Messages go with it (onDelete: Cascade).
+        const { count } = await prisma.chatConversation.deleteMany({
+            where: { id, userId },
+        })
+        if (count === 0) throw new NotFoundError("Conversation not found")
+
+        res.status(204).send()
+    } catch (error) {
+        next(error)
+    }
 })
 
