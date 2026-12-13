@@ -310,7 +310,7 @@ export type RecurrentTransactionWhereInput = {
   active?: Prisma.BoolFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   account?: Prisma.XOR<Prisma.FinancialAccountScalarRelationFilter, Prisma.FinancialAccountWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
 }
@@ -332,7 +332,7 @@ export type RecurrentTransactionOrderByWithRelationInput = {
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  user?: Prisma.userOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   account?: Prisma.FinancialAccountOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
 }
@@ -357,7 +357,7 @@ export type RecurrentTransactionWhereUniqueInput = Prisma.AtLeast<{
   active?: Prisma.BoolFilter<"RecurrentTransaction"> | boolean
   createdAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"RecurrentTransaction"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   account?: Prisma.XOR<Prisma.FinancialAccountScalarRelationFilter, Prisma.FinancialAccountWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
 }, "id">
@@ -423,7 +423,7 @@ export type RecurrentTransactionCreateInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
+  user: Prisma.UserCreateNestedOneWithoutRecurrentTransactionsInput
   account: Prisma.FinancialAccountCreateNestedOneWithoutRecurrentTransactionsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutRecurrentTransactionInput
 }
@@ -463,7 +463,7 @@ export type RecurrentTransactionUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
   account?: Prisma.FinancialAccountUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutRecurrentTransactionNestedInput
 }
@@ -760,7 +760,7 @@ export type RecurrentTransactionCreateWithoutTransactionsInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
+  user: Prisma.UserCreateNestedOneWithoutRecurrentTransactionsInput
   account: Prisma.FinancialAccountCreateNestedOneWithoutRecurrentTransactionsInput
 }
 
@@ -814,7 +814,7 @@ export type RecurrentTransactionUpdateWithoutTransactionsInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
   account?: Prisma.FinancialAccountUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
 }
 
@@ -852,7 +852,7 @@ export type RecurrentTransactionCreateWithoutAccountInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutRecurrentTransactionsInput
+  user: Prisma.UserCreateNestedOneWithoutRecurrentTransactionsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutRecurrentTransactionInput
 }
 
@@ -1020,7 +1020,7 @@ export type RecurrentTransactionUpdateWithoutAccountInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutRecurrentTransactionsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutRecurrentTransactionNestedInput
 }
 
@@ -1183,7 +1183,7 @@ export type RecurrentTransactionSelect<ExtArgs extends runtime.Types.Extensions.
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.RecurrentTransaction$transactionsArgs<ExtArgs>
   _count?: boolean | Prisma.RecurrentTransactionCountOutputTypeDefaultArgs<ExtArgs>
@@ -1206,7 +1206,7 @@ export type RecurrentTransactionSelectCreateManyAndReturn<ExtArgs extends runtim
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["recurrentTransaction"]>
 
@@ -1227,7 +1227,7 @@ export type RecurrentTransactionSelectUpdateManyAndReturn<ExtArgs extends runtim
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["recurrentTransaction"]>
 
@@ -1252,24 +1252,24 @@ export type RecurrentTransactionSelectScalar = {
 
 export type RecurrentTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "accountId" | "name" | "type" | "amount" | "category" | "paymentMethod" | "frequency" | "dayOfMonth" | "startDate" | "endDate" | "lastGeneratedDate" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["recurrentTransaction"]>
 export type RecurrentTransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.RecurrentTransaction$transactionsArgs<ExtArgs>
   _count?: boolean | Prisma.RecurrentTransactionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RecurrentTransactionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
 }
 export type RecurrentTransactionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.FinancialAccountDefaultArgs<ExtArgs>
 }
 
 export type $RecurrentTransactionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "RecurrentTransaction"
   objects: {
-    user: Prisma.$userPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
     account: Prisma.$FinancialAccountPayload<ExtArgs>
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
   }
@@ -1687,7 +1687,7 @@ readonly fields: RecurrentTransactionFieldRefs;
  */
 export interface Prisma__RecurrentTransactionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   account<T extends Prisma.FinancialAccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccountDefaultArgs<ExtArgs>>): Prisma.Prisma__FinancialAccountClient<runtime.Types.Result.GetResult<Prisma.$FinancialAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.RecurrentTransaction$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RecurrentTransaction$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**

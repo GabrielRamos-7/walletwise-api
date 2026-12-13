@@ -114,7 +114,7 @@ export const updateGoalTool = defineTool({
         const { id: _id, ...changes } = withoutEmpty(args);
         const id = requireString(args, "id");
 
-        const existing = await prisma.goals.findFirst({ where: { id, userId } });
+        const existing = await prisma.goal.findFirst({ where: { id, userId } });
         if (!existing) throw new NotFoundError("Goal not found");
 
         // upsertGoal replaces the row, and the schema fills defaults for what
@@ -182,7 +182,7 @@ export const contributeToGoalTool = defineTool({
         const a = withoutEmpty(args);
         const goalId = requireString(a, "goalId");
 
-        const goal = await prisma.goals.findFirst({
+        const goal = await prisma.goal.findFirst({
             where: { id: goalId, userId },
             select: { name: true },
         });

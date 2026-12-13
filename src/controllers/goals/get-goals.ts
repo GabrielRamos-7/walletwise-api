@@ -151,7 +151,7 @@ function summarise<T extends GoalRow>(goal: T, today: Date) {
 export async function getGoals(userId: string) {
     // One groupBy for every goal's ledger rather than a query per goal.
     const [goals, contributed] = await Promise.all([
-        prisma.goals.findMany({
+        prisma.goal.findMany({
             where: { userId },
             orderBy: { createdAt: "desc" },
         }),
@@ -185,7 +185,7 @@ export async function getGoals(userId: string) {
 }
 
 export async function getGoalById(id: string, userId: string) {
-    const goal = await prisma.goals.findFirst({ where: { id, userId } });
+    const goal = await prisma.goal.findFirst({ where: { id, userId } });
 
     if (!goal) throw new NotFoundError("Goal not found");
 

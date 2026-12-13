@@ -38,7 +38,7 @@ export async function assertGoalOwned(
     userId: string,
     db: DbClient = prisma
 ) {
-    const goal = await db.goals.findFirst({
+    const goal = await db.goal.findFirst({
         where: { id: goalId, userId },
         select: { id: true },
     });

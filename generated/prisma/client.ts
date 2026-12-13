@@ -59,10 +59,10 @@ export type RecurrentTransaction = Prisma.RecurrentTransactionModel
  */
 export type FinancialAccount = Prisma.FinancialAccountModel
 /**
- * Model Goals
+ * Model Goal
  * 
  */
-export type Goals = Prisma.GoalsModel
+export type Goal = Prisma.GoalModel
 /**
  * Model CalendarEvent
  * 
@@ -79,22 +79,22 @@ export type ChatConversation = Prisma.ChatConversationModel
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**
- * Model account
+ * Model Account
  * 
  */
-export type account = Prisma.accountModel
+export type Account = Prisma.AccountModel
 /**
- * Model session
+ * Model Session
  * 
  */
-export type session = Prisma.sessionModel
+export type Session = Prisma.SessionModel
 /**
- * Model user
+ * Model User
  * 
  */
-export type user = Prisma.userModel
+export type User = Prisma.UserModel
 /**
- * Model verification
+ * Model Verification
  * 
  */
-export type verification = Prisma.verificationModel
+export type Verification = Prisma.VerificationModel

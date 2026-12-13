@@ -54,14 +54,14 @@ export const ModelName = {
   Transaction: 'Transaction',
   RecurrentTransaction: 'RecurrentTransaction',
   FinancialAccount: 'FinancialAccount',
-  Goals: 'Goals',
+  Goal: 'Goal',
   CalendarEvent: 'CalendarEvent',
   ChatConversation: 'ChatConversation',
   ChatMessage: 'ChatMessage',
-  account: 'account',
-  session: 'session',
-  user: 'user',
-  verification: 'verification'
+  Account: 'Account',
+  Session: 'Session',
+  User: 'User',
+  Verification: 'Verification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -136,7 +136,7 @@ export const FinancialAccountScalarFieldEnum = {
 export type FinancialAccountScalarFieldEnum = (typeof FinancialAccountScalarFieldEnum)[keyof typeof FinancialAccountScalarFieldEnum]
 
 
-export const GoalsScalarFieldEnum = {
+export const GoalScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
@@ -151,7 +151,7 @@ export const GoalsScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type GoalsScalarFieldEnum = (typeof GoalsScalarFieldEnum)[keyof typeof GoalsScalarFieldEnum]
+export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
 
 
 export const CalendarEventScalarFieldEnum = {

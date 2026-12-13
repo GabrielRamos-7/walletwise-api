@@ -123,7 +123,7 @@ export async function getCalendarData(query: { month: string; }, userId: string)
             }
         }),
         // Active goals with a deadline, drawn from creation to deadline.
-        prisma.goals.findMany({
+        prisma.goal.findMany({
             where: {
                 userId,
                 status: "ACTIVE",

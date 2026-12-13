@@ -7,7 +7,7 @@ import { assertUpsertAllowed } from "../shared/shared";
 // figures, so they share their helpers rather than this file's write paths.
 
 export function createGoal(input: GoalBody, userId: string) {
-    return prisma.goals.create({
+    return prisma.goal.create({
         data: { ...input, userId },
     });
 }
@@ -15,7 +15,7 @@ export function createGoal(input: GoalBody, userId: string) {
 export async function upsertGoal(id: string, input: GoalBody, userId: string) {
     const existed = await assertUpsertAllowed(
         (rowId) =>
-            prisma.goals.findUnique({
+            prisma.goal.findUnique({
                 where: { id: rowId },
                 select: { userId: true },
             }),
@@ -24,7 +24,7 @@ export async function upsertGoal(id: string, input: GoalBody, userId: string) {
         "Goal not found"
     );
 
-    const goal = await prisma.goals.upsert({
+    const goal = await prisma.goal.upsert({
         where: { id },
         update: input,
         create: { ...input, id, userId },
@@ -34,7 +34,7 @@ export async function upsertGoal(id: string, input: GoalBody, userId: string) {
 }
 
 export async function deleteGoal(id: string, userId: string) {
-    const { count } = await prisma.goals.deleteMany({
+    const { count } = await prisma.goal.deleteMany({
         where: { id, userId },
     });
 

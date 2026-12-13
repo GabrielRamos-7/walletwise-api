@@ -240,7 +240,7 @@ export type FinancialAccountWhereInput = {
   balance?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   incomingTransactions?: Prisma.TransactionListRelationFilter
   recurrentTransactions?: Prisma.RecurrentTransactionListRelationFilter
@@ -255,7 +255,7 @@ export type FinancialAccountOrderByWithRelationInput = {
   balance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  user?: Prisma.userOrderByWithRelationInput
+  user?: Prisma.UserOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   incomingTransactions?: Prisma.TransactionOrderByRelationAggregateInput
   recurrentTransactions?: Prisma.RecurrentTransactionOrderByRelationAggregateInput
@@ -273,7 +273,7 @@ export type FinancialAccountWhereUniqueInput = Prisma.AtLeast<{
   balance?: Prisma.DecimalFilter<"FinancialAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FinancialAccount"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   incomingTransactions?: Prisma.TransactionListRelationFilter
   recurrentTransactions?: Prisma.RecurrentTransactionListRelationFilter
@@ -317,7 +317,7 @@ export type FinancialAccountCreateInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutFinancialAccountsInput
+  user: Prisma.UserCreateNestedOneWithoutFinancialAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   incomingTransactions?: Prisma.TransactionCreateNestedManyWithoutReceivingAccountInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutAccountInput
@@ -345,7 +345,7 @@ export type FinancialAccountUpdateInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutFinancialAccountsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutFinancialAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   incomingTransactions?: Prisma.TransactionUpdateManyWithoutReceivingAccountNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutAccountNestedInput
@@ -556,7 +556,7 @@ export type FinancialAccountCreateWithoutTransactionsInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutFinancialAccountsInput
+  user: Prisma.UserCreateNestedOneWithoutFinancialAccountsInput
   incomingTransactions?: Prisma.TransactionCreateNestedManyWithoutReceivingAccountInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutAccountInput
 }
@@ -587,7 +587,7 @@ export type FinancialAccountCreateWithoutIncomingTransactionsInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutFinancialAccountsInput
+  user: Prisma.UserCreateNestedOneWithoutFinancialAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   recurrentTransactions?: Prisma.RecurrentTransactionCreateNestedManyWithoutAccountInput
 }
@@ -629,7 +629,7 @@ export type FinancialAccountUpdateWithoutTransactionsInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutFinancialAccountsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutFinancialAccountsNestedInput
   incomingTransactions?: Prisma.TransactionUpdateManyWithoutReceivingAccountNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutAccountNestedInput
 }
@@ -666,7 +666,7 @@ export type FinancialAccountUpdateWithoutIncomingTransactionsInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutFinancialAccountsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutFinancialAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   recurrentTransactions?: Prisma.RecurrentTransactionUpdateManyWithoutAccountNestedInput
 }
@@ -692,7 +692,7 @@ export type FinancialAccountCreateWithoutRecurrentTransactionsInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutFinancialAccountsInput
+  user: Prisma.UserCreateNestedOneWithoutFinancialAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   incomingTransactions?: Prisma.TransactionCreateNestedManyWithoutReceivingAccountInput
 }
@@ -734,7 +734,7 @@ export type FinancialAccountUpdateWithoutRecurrentTransactionsInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.userUpdateOneRequiredWithoutFinancialAccountsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutFinancialAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   incomingTransactions?: Prisma.TransactionUpdateManyWithoutReceivingAccountNestedInput
 }
@@ -922,7 +922,7 @@ export type FinancialAccountSelect<ExtArgs extends runtime.Types.Extensions.Inte
   balance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.FinancialAccount$transactionsArgs<ExtArgs>
   incomingTransactions?: boolean | Prisma.FinancialAccount$incomingTransactionsArgs<ExtArgs>
   recurrentTransactions?: boolean | Prisma.FinancialAccount$recurrentTransactionsArgs<ExtArgs>
@@ -938,7 +938,7 @@ export type FinancialAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   balance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialAccount"]>
 
 export type FinancialAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -950,7 +950,7 @@ export type FinancialAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   balance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialAccount"]>
 
 export type FinancialAccountSelectScalar = {
@@ -966,23 +966,23 @@ export type FinancialAccountSelectScalar = {
 
 export type FinancialAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "type" | "institution" | "balance" | "createdAt" | "updatedAt", ExtArgs["result"]["financialAccount"]>
 export type FinancialAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.FinancialAccount$transactionsArgs<ExtArgs>
   incomingTransactions?: boolean | Prisma.FinancialAccount$incomingTransactionsArgs<ExtArgs>
   recurrentTransactions?: boolean | Prisma.FinancialAccount$recurrentTransactionsArgs<ExtArgs>
   _count?: boolean | Prisma.FinancialAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FinancialAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type FinancialAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $FinancialAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FinancialAccount"
   objects: {
-    user: Prisma.$userPayload<ExtArgs>
+    user: Prisma.$UserPayload<ExtArgs>
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     incomingTransactions: Prisma.$TransactionPayload<ExtArgs>[]
     recurrentTransactions: Prisma.$RecurrentTransactionPayload<ExtArgs>[]
@@ -1390,7 +1390,7 @@ readonly fields: FinancialAccountFieldRefs;
  */
 export interface Prisma__FinancialAccountClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transactions<T extends Prisma.FinancialAccount$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   incomingTransactions<T extends Prisma.FinancialAccount$incomingTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$incomingTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recurrentTransactions<T extends Prisma.FinancialAccount$recurrentTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FinancialAccount$recurrentTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurrentTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>

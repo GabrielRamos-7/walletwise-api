@@ -3,6 +3,7 @@ import { parseIsoDay, today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import { listAccounts } from "../accounts/accounts";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
+import { occurrencesBetween } from "../recurrent-transactions/schedule";
 
 const { Decimal } = Prisma;
 type Decimal = Prisma.Decimal;
@@ -88,7 +89,7 @@ export async function getDashboardData(query: input, userId: string) {
     // Before any read, so due recurrences count in the balances and charts.
     await syncRecurrentTransactions(userId)
 
-    const [accounts,chartTransactions ,categories,transactions,currentMonthTotals] = await Promise.all([
+    const [accounts,chartTransactions ,categories,transactions,currentMonthTotals,recurrentExpenseRules] = await Promise.all([
         listAccounts(userId),
 
         prisma.$queryRaw<chartTransactions[]>(Prisma.sql`
@@ -176,8 +177,33 @@ export async function getDashboardData(query: input, userId: string) {
             _sum: {
                 amount: true
             }
+        }),
+
+        prisma.recurrentTransaction.findMany({
+            where: {
+                userId,
+                type: "RECURRENT_EXPENSE",
+                active: true,
+                ...accountWhere
+            }
         })
     ])
+
+    /*
+     * Recurrent expenses still to be paid this month: occurrences of active
+     * rules that fall later in the month and have not been generated yet. The
+     * sync above already turned everything up to today into rows, so the
+     * cursor check only guards against a rule generated ahead of the day.
+     */
+    const tomorrow = utcDay(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + 1)
+    const pendingRecurrentExpenses = recurrentExpenseRules.reduce(
+        (count, rule) =>
+            count +
+            occurrencesBetween(rule, tomorrow, nextMonthStart).filter(
+                date => !rule.lastGeneratedDate || date > rule.lastGeneratedDate
+            ).length,
+        0
+    )
 
     const sumOfType = (type: "DEPOSIT" | "EXPENSE") =>
         new Decimal(
@@ -233,6 +259,7 @@ export async function getDashboardData(query: input, userId: string) {
         percentagePerCategory,
         currentMonthEarnings,
         currentMonthExpenses,
+        pendingRecurrentExpenses,
         transactions: transactions.map(transaction =>({
             id: transaction.id,
             accountId: transaction.accountId,
