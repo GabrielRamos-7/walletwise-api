@@ -156,7 +156,7 @@ export type ChatConversationGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type ChatConversationGroupByOutputType = {
   id: string
   userId: string
-  title: string | null
+  title: string
   lastInteractionId: string | null
   createdAt: Date
   updatedAt: Date
@@ -186,7 +186,7 @@ export type ChatConversationWhereInput = {
   NOT?: Prisma.ChatConversationWhereInput | Prisma.ChatConversationWhereInput[]
   id?: Prisma.StringFilter<"ChatConversation"> | string
   userId?: Prisma.StringFilter<"ChatConversation"> | string
-  title?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
+  title?: Prisma.StringFilter<"ChatConversation"> | string
   lastInteractionId?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
@@ -197,7 +197,7 @@ export type ChatConversationWhereInput = {
 export type ChatConversationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrder
   lastInteractionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -211,7 +211,7 @@ export type ChatConversationWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ChatConversationWhereInput[]
   NOT?: Prisma.ChatConversationWhereInput | Prisma.ChatConversationWhereInput[]
   userId?: Prisma.StringFilter<"ChatConversation"> | string
-  title?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
+  title?: Prisma.StringFilter<"ChatConversation"> | string
   lastInteractionId?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
@@ -222,7 +222,7 @@ export type ChatConversationWhereUniqueInput = Prisma.AtLeast<{
 export type ChatConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  title?: Prisma.SortOrderInput | Prisma.SortOrder
+  title?: Prisma.SortOrder
   lastInteractionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -237,7 +237,7 @@ export type ChatConversationScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ChatConversationScalarWhereWithAggregatesInput | Prisma.ChatConversationScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ChatConversation"> | string
   userId?: Prisma.StringWithAggregatesFilter<"ChatConversation"> | string
-  title?: Prisma.StringNullableWithAggregatesFilter<"ChatConversation"> | string | null
+  title?: Prisma.StringWithAggregatesFilter<"ChatConversation"> | string
   lastInteractionId?: Prisma.StringNullableWithAggregatesFilter<"ChatConversation"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ChatConversation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ChatConversation"> | Date | string
@@ -245,7 +245,7 @@ export type ChatConversationScalarWhereWithAggregatesInput = {
 
 export type ChatConversationCreateInput = {
   id?: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -256,7 +256,7 @@ export type ChatConversationCreateInput = {
 export type ChatConversationUncheckedCreateInput = {
   id?: string
   userId: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -265,7 +265,7 @@ export type ChatConversationUncheckedCreateInput = {
 
 export type ChatConversationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -276,7 +276,7 @@ export type ChatConversationUpdateInput = {
 export type ChatConversationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -286,7 +286,7 @@ export type ChatConversationUncheckedUpdateInput = {
 export type ChatConversationCreateManyInput = {
   id?: string
   userId: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -294,7 +294,7 @@ export type ChatConversationCreateManyInput = {
 
 export type ChatConversationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -303,7 +303,7 @@ export type ChatConversationUpdateManyMutationInput = {
 export type ChatConversationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -409,7 +409,7 @@ export type ChatConversationUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type ChatConversationCreateWithoutMessagesInput = {
   id?: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -419,7 +419,7 @@ export type ChatConversationCreateWithoutMessagesInput = {
 export type ChatConversationUncheckedCreateWithoutMessagesInput = {
   id?: string
   userId: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -443,7 +443,7 @@ export type ChatConversationUpdateToOneWithWhereWithoutMessagesInput = {
 
 export type ChatConversationUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -453,7 +453,7 @@ export type ChatConversationUpdateWithoutMessagesInput = {
 export type ChatConversationUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -461,7 +461,7 @@ export type ChatConversationUncheckedUpdateWithoutMessagesInput = {
 
 export type ChatConversationCreateWithoutUserInput = {
   id?: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -470,7 +470,7 @@ export type ChatConversationCreateWithoutUserInput = {
 
 export type ChatConversationUncheckedCreateWithoutUserInput = {
   id?: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -509,7 +509,7 @@ export type ChatConversationScalarWhereInput = {
   NOT?: Prisma.ChatConversationScalarWhereInput | Prisma.ChatConversationScalarWhereInput[]
   id?: Prisma.StringFilter<"ChatConversation"> | string
   userId?: Prisma.StringFilter<"ChatConversation"> | string
-  title?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
+  title?: Prisma.StringFilter<"ChatConversation"> | string
   lastInteractionId?: Prisma.StringNullableFilter<"ChatConversation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ChatConversation"> | Date | string
@@ -517,7 +517,7 @@ export type ChatConversationScalarWhereInput = {
 
 export type ChatConversationCreateManyUserInput = {
   id?: string
-  title?: string | null
+  title: string
   lastInteractionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -525,7 +525,7 @@ export type ChatConversationCreateManyUserInput = {
 
 export type ChatConversationUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -534,7 +534,7 @@ export type ChatConversationUpdateWithoutUserInput = {
 
 export type ChatConversationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -543,7 +543,7 @@ export type ChatConversationUncheckedUpdateWithoutUserInput = {
 
 export type ChatConversationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
   lastInteractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -643,7 +643,7 @@ export type $ChatConversationPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    title: string | null
+    title: string
     lastInteractionId: string | null
     createdAt: Date
     updatedAt: Date

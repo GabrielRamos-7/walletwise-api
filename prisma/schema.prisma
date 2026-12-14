@@ -129,9 +129,9 @@ model CalendarEvent {
 }
 
 model ChatConversation {
-  id                String   @id @default(cuid())
+  id                String   @id @default(uuid())
   userId            String
-  title             String?
+  title             String
   lastInteractionId String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -141,7 +141,7 @@ model ChatConversation {
 }
 
 model ChatMessage {
-  id             String            @id @default(cuid())
+  id             String            @id @default(uuid())
   conversationId String
   status         ChatMessageStatus @default(COMPLETED)
   role           ChatMessageRole
