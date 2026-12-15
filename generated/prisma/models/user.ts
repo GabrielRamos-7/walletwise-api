@@ -33,6 +33,7 @@ export type UserMinAggregateOutputType = {
   timeZone: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  stripeCustomerId: string | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -44,6 +45,7 @@ export type UserMaxAggregateOutputType = {
   timeZone: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  stripeCustomerId: string | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -55,6 +57,7 @@ export type UserCountAggregateOutputType = {
   timeZone: number
   createdAt: number
   updatedAt: number
+  stripeCustomerId: number
   _all: number
 }
 
@@ -68,6 +71,7 @@ export type UserMinAggregateInputType = {
   timeZone?: true
   createdAt?: true
   updatedAt?: true
+  stripeCustomerId?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -79,6 +83,7 @@ export type UserMaxAggregateInputType = {
   timeZone?: true
   createdAt?: true
   updatedAt?: true
+  stripeCustomerId?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -90,6 +95,7 @@ export type UserCountAggregateInputType = {
   timeZone?: true
   createdAt?: true
   updatedAt?: true
+  stripeCustomerId?: true
   _all?: true
 }
 
@@ -174,6 +180,7 @@ export type UserGroupByOutputType = {
   timeZone: string
   createdAt: Date
   updatedAt: Date
+  stripeCustomerId: string | null
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
@@ -206,6 +213,7 @@ export type UserWhereInput = {
   timeZone?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  stripeCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   account?: Prisma.AccountListRelationFilter
   session?: Prisma.SessionListRelationFilter
   ChatConversation?: Prisma.ChatConversationListRelationFilter
@@ -225,6 +233,7 @@ export type UserOrderByWithRelationInput = {
   timeZone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   account?: Prisma.AccountOrderByRelationAggregateInput
   session?: Prisma.SessionOrderByRelationAggregateInput
   ChatConversation?: Prisma.ChatConversationOrderByRelationAggregateInput
@@ -247,6 +256,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   timeZone?: Prisma.StringFilter<"User"> | string
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  stripeCustomerId?: Prisma.StringNullableFilter<"User"> | string | null
   account?: Prisma.AccountListRelationFilter
   session?: Prisma.SessionListRelationFilter
   ChatConversation?: Prisma.ChatConversationListRelationFilter
@@ -266,6 +276,7 @@ export type UserOrderByWithAggregationInput = {
   timeZone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
@@ -283,6 +294,7 @@ export type UserScalarWhereWithAggregatesInput = {
   timeZone?: Prisma.StringWithAggregatesFilter<"User"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
+  stripeCustomerId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
 }
 
 export type UserCreateInput = {
@@ -294,6 +306,7 @@ export type UserCreateInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -313,6 +326,7 @@ export type UserUncheckedCreateInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -332,6 +346,7 @@ export type UserUpdateInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -351,6 +366,7 @@ export type UserUncheckedUpdateInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -370,6 +386,7 @@ export type UserCreateManyInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
 }
 
 export type UserUpdateManyMutationInput = {
@@ -381,6 +398,7 @@ export type UserUpdateManyMutationInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -392,6 +410,7 @@ export type UserUncheckedUpdateManyInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type UserScalarRelationFilter = {
@@ -408,6 +427,7 @@ export type UserCountOrderByAggregateInput = {
   timeZone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -419,6 +439,7 @@ export type UserMaxOrderByAggregateInput = {
   timeZone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -430,6 +451,7 @@ export type UserMinOrderByAggregateInput = {
   timeZone?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
 }
 
 export type UserCreateNestedOneWithoutTransactionsInput = {
@@ -553,6 +575,7 @@ export type UserCreateWithoutTransactionsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -571,6 +594,7 @@ export type UserUncheckedCreateWithoutTransactionsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -605,6 +629,7 @@ export type UserUpdateWithoutTransactionsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -623,6 +648,7 @@ export type UserUncheckedUpdateWithoutTransactionsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -641,6 +667,7 @@ export type UserCreateWithoutRecurrentTransactionsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -659,6 +686,7 @@ export type UserUncheckedCreateWithoutRecurrentTransactionsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -693,6 +721,7 @@ export type UserUpdateWithoutRecurrentTransactionsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -711,6 +740,7 @@ export type UserUncheckedUpdateWithoutRecurrentTransactionsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -729,6 +759,7 @@ export type UserCreateWithoutFinancialAccountsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -747,6 +778,7 @@ export type UserUncheckedCreateWithoutFinancialAccountsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -781,6 +813,7 @@ export type UserUpdateWithoutFinancialAccountsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -799,6 +832,7 @@ export type UserUncheckedUpdateWithoutFinancialAccountsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -817,6 +851,7 @@ export type UserCreateWithoutGoalsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -835,6 +870,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -869,6 +905,7 @@ export type UserUpdateWithoutGoalsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -887,6 +924,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -905,6 +943,7 @@ export type UserCreateWithoutCalendarEventsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
@@ -923,6 +962,7 @@ export type UserUncheckedCreateWithoutCalendarEventsInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
@@ -957,6 +997,7 @@ export type UserUpdateWithoutCalendarEventsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
@@ -975,6 +1016,7 @@ export type UserUncheckedUpdateWithoutCalendarEventsInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
@@ -993,6 +1035,7 @@ export type UserCreateWithoutChatConversationInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
@@ -1011,6 +1054,7 @@ export type UserUncheckedCreateWithoutChatConversationInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
@@ -1045,6 +1089,7 @@ export type UserUpdateWithoutChatConversationInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
@@ -1063,6 +1108,7 @@ export type UserUncheckedUpdateWithoutChatConversationInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1081,6 +1127,7 @@ export type UserCreateWithoutAccountInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   session?: Prisma.SessionCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
@@ -1099,6 +1146,7 @@ export type UserUncheckedCreateWithoutAccountInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   session?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
@@ -1133,6 +1181,7 @@ export type UserUpdateWithoutAccountInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   session?: Prisma.SessionUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
@@ -1151,6 +1200,7 @@ export type UserUncheckedUpdateWithoutAccountInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   session?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1169,6 +1219,7 @@ export type UserCreateWithoutSessionInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountCreateNestedManyWithoutUserInput
@@ -1187,6 +1238,7 @@ export type UserUncheckedCreateWithoutSessionInput = {
   timeZone?: string
   createdAt?: Date | string
   updatedAt: Date | string
+  stripeCustomerId?: string | null
   account?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   ChatConversation?: Prisma.ChatConversationUncheckedCreateNestedManyWithoutUserInput
   financialAccounts?: Prisma.FinancialAccountUncheckedCreateNestedManyWithoutUserInput
@@ -1221,6 +1273,7 @@ export type UserUpdateWithoutSessionInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUpdateManyWithoutUserNestedInput
@@ -1239,6 +1292,7 @@ export type UserUncheckedUpdateWithoutSessionInput = {
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   ChatConversation?: Prisma.ChatConversationUncheckedUpdateManyWithoutUserNestedInput
   financialAccounts?: Prisma.FinancialAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1351,6 +1405,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   timeZone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stripeCustomerId?: boolean
   account?: boolean | Prisma.User$accountArgs<ExtArgs>
   session?: boolean | Prisma.User$sessionArgs<ExtArgs>
   ChatConversation?: boolean | Prisma.User$ChatConversationArgs<ExtArgs>
@@ -1371,6 +1426,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   timeZone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stripeCustomerId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1382,6 +1438,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   timeZone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stripeCustomerId?: boolean
 }, ExtArgs["result"]["user"]>
 
 export type UserSelectScalar = {
@@ -1393,9 +1450,10 @@ export type UserSelectScalar = {
   timeZone?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  stripeCustomerId?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "timeZone" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "timeZone" | "createdAt" | "updatedAt" | "stripeCustomerId", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.User$accountArgs<ExtArgs>
   session?: boolean | Prisma.User$sessionArgs<ExtArgs>
@@ -1435,6 +1493,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     timeZone: string
     createdAt: Date
     updatedAt: Date
+    stripeCustomerId: string | null
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -1874,6 +1933,7 @@ export interface UserFieldRefs {
   readonly timeZone: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly stripeCustomerId: Prisma.FieldRef<"User", 'String'>
 }
     
 

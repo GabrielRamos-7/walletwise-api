@@ -14,9 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model RecurrentTransaction
- * A rule that materialises an ordinary DEPOSIT/EXPENSE transaction on the same
- * day every month or year. The rule carries RECURRENT_DEPOSIT/RECURRENT_EXPENSE;
- * the rows it generates do not, so balances and charts need no special case.
+ * 
  */
 export type RecurrentTransactionModel = runtime.Types.Result.DefaultSelection<Prisma.$RecurrentTransactionPayload>
 

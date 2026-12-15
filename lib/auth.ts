@@ -2,7 +2,11 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP, openAPI } from "better-auth/plugins";
+import { stripe } from "@better-auth/stripe";
 import { z } from "zod";
+import type Stripe from "stripe";
+import { stripeClient } from "./stripe";
+export type { Stripe };
 import { prisma } from "./prisma";
 import { DEFAULT_TIME_ZONE, isTimeZone } from "./dates";
 import { sendEmail } from "./email";
@@ -39,6 +43,20 @@ export const auth = betterAuth({
                     : null;
                 // Not awaited, so response time doesn't reveal whether the account exists.
                 if (template) void sendEmail({ to: email, ...template });
+            },
+        }),
+        stripe({
+            stripeClient,
+            stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
+            createCustomerOnSignUp: true,
+            subscription: {
+                enabled: true,
+                plans: [
+                    {
+                        name: "pro",
+                        priceId: process.env.STRIPE_PREMIUM_PLAN_PRICE_ID!,
+                    },
+                ],
             },
         }),
     ],

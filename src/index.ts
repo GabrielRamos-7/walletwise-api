@@ -15,6 +15,7 @@ import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 import { aiRoutes } from "./routes/ai/ai";
 
+
 const app = express();
 
 

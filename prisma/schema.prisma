@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -44,6 +45,7 @@ model Transaction {
 /// A rule that materialises an ordinary DEPOSIT/EXPENSE transaction on the same
 /// day every month or year. The rule carries RECURRENT_DEPOSIT/RECURRENT_EXPENSE;
 /// the rows it generates do not, so balances and charts need no special case.
+
 model RecurrentTransaction {
   id                String              @id @default(uuid())
   userId            String
@@ -272,6 +274,8 @@ model User {
   recurrentTransactions RecurrentTransaction[]
   calendarEvents        CalendarEvent[]
 
+  stripeCustomerId String?
+
   @@map("user")
 }
 
@@ -285,4 +289,26 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Subscription {
+  id                   String    @id
+  plan                 String
+  referenceId          String
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  status               String?   @default("incomplete")
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  trialStart           DateTime?
+  trialEnd             DateTime?
+  cancelAtPeriodEnd    Boolean?  @default(false)
+  cancelAt             DateTime?
+  canceledAt           DateTime?
+  endedAt              DateTime?
+  seats                Int?
+  billingInterval      String?
+  stripeScheduleId     String?
+
+  @@map("subscription")
 }
