@@ -10,7 +10,7 @@ import { accountsRoutes } from "./routes/accounts/accounts";
 import { goalsRoutes } from "./routes/goals/goals";
 import { errorHandler } from "./middleware/errorHandler";
 import { buildOpenApiDocument } from "./openapi";
-import { dashboardRoute } from "./routes/dashboard/dashboard-route";
+import { dashboardRoute } from "./routes/dashboard/dashboard";
 import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 import { aiRoutes } from "./routes/ai/ai";

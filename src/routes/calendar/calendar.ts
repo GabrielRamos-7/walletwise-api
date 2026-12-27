@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { parseId, parseWith, requireUserId } from "../helpers";
 import { calendarEventBodySchema, calendarQuerySchema } from "../../schemas";
-import { getCalendarData } from "../../controllers/calendar/calendar";
-import { createEvent, deleteEvent, listEvents, upsertEvent } from "../../controllers/calendar/events";
+import { getCalendarData } from "../../services/calendar/calendar";
+import { createEvent, deleteEvent, listEvents, upsertEvent } from "../../services/calendar/events";
 
 
 export const calendarRouter = Router();

@@ -5,8 +5,8 @@ import {
     createGoal,
     deleteGoal,
     upsertGoal,
-} from "../../controllers/goals/goals";
-import { getGoalById, getGoals } from "../../controllers/goals/get-goals";
+} from "../../services/goals/goals";
+import { getGoalById, getGoals } from "../../services/goals/get-goals";
 
 export const goalsRoutes = Router();
 

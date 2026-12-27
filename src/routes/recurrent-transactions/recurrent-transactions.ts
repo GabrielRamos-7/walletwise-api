@@ -12,7 +12,7 @@ import {
     listRecurrentTransactions,
     setRecurrentTransactionActive,
     upsertRecurrentTransaction,
-} from "../../controllers/recurrent-transactions/recurrent-transactions";
+} from "../../services/recurrent-transactions/recurrent-transactions";
 
 export const recurrentTransactionsRoutes = Router();
 

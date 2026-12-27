@@ -6,8 +6,8 @@ import {
     deleteAccount,
     listAccounts,
     upsertAccount,
-} from "../../controllers/accounts/accounts";
-import { syncRecurrentTransactions } from "../../controllers/recurrent-transactions/sync";
+} from "../../services/accounts/accounts";
+import { syncRecurrentTransactions } from "../../services/recurrent-transactions/sync";
 
 export const accountsRoutes = Router();
 

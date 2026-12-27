@@ -25,16 +25,16 @@ import {
     createTransaction,
     deleteTransaction,
     upsertTransaction,
-} from "../../controllers/transactions/transactions";
-import { getTransactionsQuery } from "../../controllers/transactions/get-transactions-query";
+} from "../../services/transactions/transactions";
+import { getTransactionsQuery } from "../../services/transactions/transactions-page";
 import {
     createAccount,
     deleteAccount,
     listAccounts,
     upsertAccount,
-} from "../../controllers/accounts/accounts";
-import { createGoal, deleteGoal, upsertGoal } from "../../controllers/goals/goals";
-import { getGoalById, getGoals } from "../../controllers/goals/get-goals";
+} from "../../services/accounts/accounts";
+import { createGoal, deleteGoal, upsertGoal } from "../../services/goals/goals";
+import { getGoalById, getGoals } from "../../services/goals/get-goals";
 import {
     createRecurrentTransaction,
     deleteRecurrentTransaction,
@@ -42,14 +42,14 @@ import {
     listRecurrentTransactions,
     setRecurrentTransactionActive,
     upsertRecurrentTransaction,
-} from "../../controllers/recurrent-transactions/recurrent-transactions";
+} from "../../services/recurrent-transactions/recurrent-transactions";
 import {
     createEvent,
     deleteEvent,
     listEvents,
     upsertEvent,
-} from "../../controllers/calendar/events";
-import { calendarRange } from "../../controllers/calendar/calendar";
+} from "../../services/calendar/events";
+import { calendarRange } from "../../services/calendar/calendar";
 
 /*
  * The assistant's tools. Each one is a thin adapter over the same controllers

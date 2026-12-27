@@ -6,8 +6,8 @@ import {
     deleteTransaction,
     listTransactions,
     upsertTransaction,
-} from "../../controllers/transactions/transactions";
-import { getTransactionsQuery } from "../../controllers/transactions/get-transactions-query";
+} from "../../services/transactions/transactions";
+import { getTransactionsQuery } from "../../services/transactions/transactions-page";
 export const transactionsRoutes = Router();
 import redisClient from "../../../lib/redis";
 

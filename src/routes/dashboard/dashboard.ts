@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { dashboardQuerySchema, transactionBodySchema, transactionQuerySchema } from "../../schemas";
 import { parseId, parseWith, requireUserId } from "../helpers";
-import { getDashboardData } from "../../controllers/dashboard/get-dashboard";
+import { getDashboardData } from "../../services/dashboard/dashboard-page";
 
 
 export const dashboardRoute = Router();
