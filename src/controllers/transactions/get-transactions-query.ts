@@ -4,6 +4,7 @@ import { parseIsoDay, utcDay } from "../../../lib/dates";
 import type { Transaction } from "@generated/prisma/browser";
 import { listAccounts } from "../accounts/accounts";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
+import redisClient from "../../../lib/redis";
 
 type input = {
     month: string,
@@ -14,6 +15,8 @@ type input = {
 }
 
 export async function getTransactionsQuery(query: input, userId:string){
+
+
     const {month,financialAccountName,monthsBack,rangeStartDate,rangeEndDate} = query
     const [year, monthNumber] = month.split("-").map(Number) as [number, number]
 
@@ -146,6 +149,8 @@ export async function getTransactionsQuery(query: input, userId:string){
             totalChange
         }
     }
+
+
     return result
 
 

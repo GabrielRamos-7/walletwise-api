@@ -9,7 +9,7 @@ import {
 } from "../../controllers/transactions/transactions";
 import { getTransactionsQuery } from "../../controllers/transactions/get-transactions-query";
 export const transactionsRoutes = Router();
-
+import redisClient from "../../../lib/redis";
 
 transactionsRoutes.get('/', async (req,res,next)=>{
     try {

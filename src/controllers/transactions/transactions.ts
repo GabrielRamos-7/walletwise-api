@@ -10,14 +10,19 @@ import {
     negateLegs,
 } from "../shared/shared";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
+import redisClient from "../../../lib/redis";
 
 export async function listTransactions(userId: string) {
     await syncRecurrentTransactions(userId);
 
-    return prisma.transaction.findMany({
+    const result = await prisma.transaction.findMany({
         where: { userId },
         orderBy: { date: "desc" },
     });
+
+    redisClient.setEx(`transactions:${userId}`, 3600, JSON.stringify(result));
+
+    return result
 }
 
 export async function createTransaction(input: TransactionBody, userId: string) {
