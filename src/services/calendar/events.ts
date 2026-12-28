@@ -3,6 +3,7 @@ import type { CalendarEvent } from "@generated/prisma/client";
 import { NotFoundError } from "../../errors";
 import type { CalendarEventBody } from "../../schemas";
 import { assertUpsertAllowed } from "../shared/shared";
+import { invalidate } from "../shared/cache";
 
 /**
  * The columns are startTime/endTime, but an event is a range of whole days:
@@ -46,6 +47,7 @@ export async function createEvent(input: CalendarEventBody, userId: string) {
     const event = await prisma.calendarEvent.create({
         data: { ...toData(input), userId },
     });
+    await invalidate(userId, "events");
 
     return toEventResponse(event);
 }
@@ -67,6 +69,7 @@ export async function upsertEvent(id: string, input: CalendarEventBody, userId: 
         update: toData(input),
         create: { ...toData(input), id, userId },
     });
+    await invalidate(userId, "events");
 
     return { event: toEventResponse(event), created: !existed };
 }
@@ -77,4 +80,6 @@ export async function deleteEvent(id: string, userId: string) {
     });
 
     if (count === 0) throw new NotFoundError("Event not found");
+
+    await invalidate(userId, "events");
 }

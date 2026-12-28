@@ -8,6 +8,7 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 import { createTools } from "./tools";
 import { prisma } from "../../../lib/prisma";
 import { NotFoundError } from "../../errors";
+import { invalidate, sendCached } from "../../services/shared/cache";
 
 export const aiRoutes = Router();
 
@@ -230,6 +231,8 @@ aiRoutes.post("/sendmessage", async (req, res, next) => {
             };
         });
 
+        await invalidate(userId, "conversations");
+
         conversationId = saved.conversationId;
         assistantMessageId = saved.assistantMessageId;
         isNewConversation = saved.created;
@@ -258,12 +261,13 @@ aiRoutes.post("/sendmessage", async (req, res, next) => {
     // errors end here.
     const titleTask = isNewConversation
         ? generateTitle(message, abortController.signal)
-              .then((title) =>
-                  prisma.chatConversation.update({
+              .then(async (title) => {
+                  await prisma.chatConversation.update({
                       where: { id: conversationId },
                       data: { title },
-                  })
-              )
+                  });
+                  await invalidate(userId, "conversations");
+              })
               .catch((error) => console.error("[ai] naming conversation failed", error))
         : null;
 
@@ -277,6 +281,7 @@ aiRoutes.post("/sendmessage", async (req, res, next) => {
             data: { content: reply, status },
         });
         replySaved = true;
+        await invalidate(userId, "conversations");
     };
 
     try {
@@ -335,13 +340,17 @@ aiRoutes.get("/conversations", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
 
-        const conversations = await prisma.chatConversation.findMany({
-            where: { userId },
-            orderBy: { updatedAt: "desc" },
-            select: { id: true, title: true, createdAt: true, updatedAt: true },
-        });
-
-        res.status(200).json({ conversations });
+        await sendCached(
+            res,
+            { userId, name: "conversations", variant: {}, scopes: ["conversations"] },
+            async () => ({
+                conversations: await prisma.chatConversation.findMany({
+                    where: { userId },
+                    orderBy: { updatedAt: "desc" },
+                    select: { id: true, title: true, createdAt: true, updatedAt: true },
+                }),
+            })
+        );
     } catch (error) {
         next(error);
     }
@@ -353,25 +362,31 @@ aiRoutes.get("/conversations/:id/messages", async (req, res, next) => {
         const userId = await requireUserId(req);
         const conversationId = parseId(req);
 
-        const conversation = await prisma.chatConversation.findFirst({
-            where: { id: conversationId, userId },
-            select: {
-                messages: {
-                    orderBy: { createdAt: "asc" },
+        await sendCached(
+            res,
+            { userId, name: "messages", variant: { conversationId }, scopes: ["conversations"] },
+            async () => {
+                const conversation = await prisma.chatConversation.findFirst({
+                    where: { id: conversationId, userId },
                     select: {
-                        id: true,
-                        role: true,
-                        content: true,
-                        status: true,
-                        createdAt: true,
+                        messages: {
+                            orderBy: { createdAt: "asc" },
+                            select: {
+                                id: true,
+                                role: true,
+                                content: true,
+                                status: true,
+                                createdAt: true,
+                            },
+                        },
                     },
-                },
-            },
-        });
+                });
 
-        if (!conversation) throw new NotFoundError("Conversation not found");
+                if (!conversation) throw new NotFoundError("Conversation not found");
 
-        res.status(200).json({ messages: conversation.messages });
+                return { messages: conversation.messages };
+            }
+        );
     } catch (error) {
         next(error);
     }
@@ -385,7 +400,7 @@ aiRoutes.patch("/conversations/:id", async (req,res,next)=>{
         const newName = parseWith(conversationTitleSchema,req.body)
         const conversationId = parseId(req)
 
-        return prisma.$transaction(async (tx)=>{
+        const result = await prisma.$transaction(async (tx)=>{
             const existing = await prisma.chatConversation.findUnique({
             where:{
                 userId: userId,
@@ -395,7 +410,7 @@ aiRoutes.patch("/conversations/:id", async (req,res,next)=>{
         if (!existing) {
                     throw new NotFoundError("Conversation not found");
                 }
-        const result = await prisma.chatConversation.update({
+        return tx.chatConversation.update({
             where:{
                 userId: userId,
                 id: conversationId
@@ -404,8 +419,10 @@ aiRoutes.patch("/conversations/:id", async (req,res,next)=>{
                 title: newName.title
             }
         })
-        return res.status(200).json({result})
         })
+
+        await invalidate(userId, "conversations")
+        res.status(200).json({result})
         
     } catch (error) {
         next(error)
@@ -422,6 +439,8 @@ aiRoutes.delete("/conversations/:id", async (req, res, next) => {
         });
 
         if (count === 0) throw new NotFoundError("Conversation not found");
+
+        await invalidate(userId, "conversations");
 
         res.status(204).send();
     } catch (error) {

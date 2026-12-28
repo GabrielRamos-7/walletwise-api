@@ -10,6 +10,21 @@ import {
     goalResponseSchema,
     goalSummaryResponseSchema,
     goalWireSchema,
+    aiMessageSchema,
+    calendarMonthResponseSchema,
+    calendarQuerySchema,
+    categoryChartQuerySchema,
+    categoryChartResponseSchema,
+    conversationListResponseSchema,
+    conversationMessagesResponseSchema,
+    conversationRenameResponseSchema,
+    conversationTitleSchema,
+    dashboardQuerySchema,
+    dashboardResponseSchema,
+    lineChartQuerySchema,
+    lineChartResponseSchema,
+    transactionQuerySchema,
+    transactionsPageResponseSchema,
     recurrentTransactionActiveSchema,
     recurrentTransactionMonthResponseSchema,
     recurrentTransactionResponseSchema,
@@ -46,6 +61,48 @@ const badRequest = {
 
 const security = [{ sessionCookie: [] }];
 
+/** Appended to the description of every GET served through the Redis cache. */
+const CACHED =
+    "Cached in Redis per user for up to 1 hour, and refreshed by any write that affects it.";
+
+const idPath = { path: z.object({ id: z.uuid() }) };
+
+const notFound = (description: string) => ({ description, ...json(errorSchema) });
+
+/** A session-guarded, cached GET. */
+function cachedGet({
+    tag,
+    summary,
+    response,
+    description,
+    query,
+    path,
+    missing,
+}: {
+    tag: string;
+    summary: string;
+    response: z.ZodType;
+    description?: string;
+    query?: z.ZodObject;
+    path?: z.ZodObject;
+    /** Set when the route can answer 404. */
+    missing?: string;
+}) {
+    return {
+        tags: [tag],
+        summary,
+        description: description ? `${description} ${CACHED}` : CACHED,
+        security,
+        ...((query || path) && { requestParams: { ...(query && { query }), ...(path && { path }) } }),
+        responses: {
+            200: { description: "OK", ...json(response) },
+            ...((query || path) && { 400: badRequest }),
+            401: unauthorized,
+            ...(missing && { 404: notFound(missing) }),
+        },
+    };
+}
+
 type Resource = {
     /** Path prefix, e.g. "/api/transactions". */
     base: string;
@@ -63,6 +120,10 @@ type Resource = {
     listEnvelope?: z.ZodType;
     /** Adds GET /{id}, for resources that expose a detail view. */
     detailModel?: z.ZodType;
+    /** Replaces the generated GET on the collection. */
+    listOperation?: object;
+    /** Whether the GETs are served from the cache. */
+    cached?: boolean;
 };
 
 /**
@@ -81,6 +142,8 @@ function crudPaths({
     listModel,
     listEnvelope,
     detailModel,
+    listOperation,
+    cached,
 }: Resource) {
     const notFoundResponse = { description: notFound, ...json(errorSchema) };
     const body = json(input);
@@ -88,9 +151,10 @@ function crudPaths({
 
     return {
         [base]: {
-            get: {
+            get: listOperation ?? {
                 tags: [tag],
                 summary: `List the session user's ${plural}`,
+                ...(cached && { description: CACHED }),
                 security,
                 responses: {
                     200: {
@@ -118,6 +182,7 @@ function crudPaths({
                 get: {
                     tags: [tag],
                     summary: `Fetch one ${noun}`,
+                    ...(cached && { description: CACHED }),
                     security,
                     requestParams: idParam,
                     responses: {
@@ -170,6 +235,14 @@ const resources: Resource[] = [
         model: transactionResponseSchema.meta({ id: "Transaction" }),
         notFound:
             "Transaction or account not found, or owned by another user",
+        listOperation: cachedGet({
+            tag: "Transactions",
+            summary: "The transactions page: accounts, rows and totals for a period",
+            description:
+                "month is the last month shown and monthsBack how many. A rangeStartDate/rangeEndDate pair overrides them, and such requests are never cached.",
+            query: transactionQuerySchema,
+            response: transactionsPageResponseSchema.meta({ id: "TransactionsPage" }),
+        }),
     },
     {
         base: "/api/accounts",
@@ -191,6 +264,7 @@ const resources: Resource[] = [
         // Both GETs derive the contribution schedule on top of the stored row.
         listModel: goalSummaryResponseSchema.meta({ id: "GoalSummary" }),
         detailModel: goalDetailResponseSchema.meta({ id: "GoalDetail" }),
+        cached: true,
     },
     {
         base: "/api/recurrent-transactions",
@@ -209,6 +283,7 @@ const resources: Resource[] = [
             id: "RecurrentTransactionMonth",
         }),
         detailModel: recurrentTransactionResponseSchema,
+        cached: true,
     },
     {
         base: "/api/calendar/events",
@@ -221,8 +296,123 @@ const resources: Resource[] = [
     },
 ];
 
+const conversationNotFound = "Conversation not found, or owned by another user";
+
 /** Routes outside the CRUD shape `crudPaths` generates. */
 const extraPaths = {
+    "/api/transactions/listAll": {
+        get: {
+            tags: ["Transactions"],
+            summary: "Every transaction, newest first",
+            security,
+            responses: {
+                200: {
+                    description: "OK",
+                    ...json(z.array(transactionResponseSchema)),
+                },
+                401: unauthorized,
+            },
+        },
+    },
+    "/api/dashboard": {
+        get: cachedGet({
+            tag: "Dashboard",
+            summary: "First load of the dashboard",
+            description:
+                "Both charts on their default periods; other periods have their own endpoints.",
+            query: dashboardQuerySchema,
+            response: dashboardResponseSchema.meta({ id: "Dashboard" }),
+        }),
+    },
+    "/api/dashboard/line-chart": {
+        get: cachedGet({
+            tag: "Dashboard",
+            summary: "Income and expenses over time",
+            description:
+                "Without a range: the 4 months ending at month (the current one by default), or that single month when rangeType is DAILY.",
+            query: lineChartQuerySchema,
+            response: lineChartResponseSchema.meta({ id: "LineChart" }),
+        }),
+    },
+    "/api/dashboard/category-chart": {
+        get: cachedGet({
+            tag: "Dashboard",
+            summary: "Expenses by category",
+            description: "Without a range: month, the current one by default.",
+            query: categoryChartQuerySchema,
+            response: categoryChartResponseSchema.meta({ id: "CategoryChart" }),
+        }),
+    },
+    "/api/calendar": {
+        get: cachedGet({
+            tag: "Calendar",
+            summary: "One month of the calendar: transactions, events and goals",
+            query: calendarQuerySchema,
+            response: calendarMonthResponseSchema.meta({ id: "CalendarMonth" }),
+        }),
+    },
+    "/api/ai/sendmessage": {
+        post: {
+            tags: ["AI assistant"],
+            summary: "Send a message and stream the reply",
+            description:
+                "Without conversationId a new conversation is started. The reply is a server-sent event stream: start {conversationId}, then token {text} and tool-call {name}, ending in done {conversationId} or chat-error {message}.",
+            security,
+            requestBody: json(aiMessageSchema),
+            responses: {
+                200: {
+                    description: "Event stream",
+                    content: { "text/event-stream": { schema: z.string() } },
+                },
+                400: badRequest,
+                401: unauthorized,
+                404: notFound(conversationNotFound),
+            },
+        },
+    },
+    "/api/ai/conversations": {
+        get: cachedGet({
+            tag: "AI assistant",
+            summary: "List conversations, most recently active first",
+            response: conversationListResponseSchema,
+        }),
+    },
+    "/api/ai/conversations/{id}/messages": {
+        get: cachedGet({
+            tag: "AI assistant",
+            summary: "One conversation's messages, oldest first",
+            path: idPath.path,
+            response: conversationMessagesResponseSchema,
+            missing: conversationNotFound,
+        }),
+    },
+    "/api/ai/conversations/{id}": {
+        patch: {
+            tags: ["AI assistant"],
+            summary: "Rename a conversation",
+            security,
+            requestParams: idPath,
+            requestBody: json(conversationTitleSchema),
+            responses: {
+                200: { description: "Renamed", ...json(conversationRenameResponseSchema) },
+                400: badRequest,
+                401: unauthorized,
+                404: notFound(conversationNotFound),
+            },
+        },
+        delete: {
+            tags: ["AI assistant"],
+            summary: "Delete a conversation and its messages",
+            security,
+            requestParams: idPath,
+            responses: {
+                204: { description: "Deleted" },
+                400: badRequest,
+                401: unauthorized,
+                404: notFound(conversationNotFound),
+            },
+        },
+    },
     "/api/recurrent-transactions/{id}/active": {
         patch: {
             tags: ["Recurrent transactions"],
@@ -274,6 +464,9 @@ export async function buildOpenApiDocument(): Promise<Record<string, unknown>> {
                     "Monthly/annual rules that generate DEPOSIT/EXPENSE transactions as they fall due",
             },
             { name: "Calendar events", description: "Multi-day calendar event CRUD" },
+            { name: "Calendar", description: "The calendar's month view" },
+            { name: "Dashboard", description: "Dashboard data and charts" },
+            { name: "AI assistant", description: "Chat and conversation history" },
             { name: "Auth", description: "better-auth endpoints" },
         ],
         components: {

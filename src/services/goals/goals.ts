@@ -2,14 +2,18 @@ import { prisma } from "../../../lib/prisma";
 import { NotFoundError } from "../../errors";
 import type { GoalBody } from "../../schemas";
 import { assertUpsertAllowed } from "../shared/shared";
+import { invalidate } from "../shared/cache";
 
 // Reading goals lives in ./get-goals.ts - both GETs derive the same schedule
 // figures, so they share their helpers rather than this file's write paths.
 
-export function createGoal(input: GoalBody, userId: string) {
-    return prisma.goal.create({
+export async function createGoal(input: GoalBody, userId: string) {
+    const goal = await prisma.goal.create({
         data: { ...input, userId },
     });
+    await invalidate(userId, "goals");
+
+    return goal;
 }
 
 export async function upsertGoal(id: string, input: GoalBody, userId: string) {
@@ -29,6 +33,7 @@ export async function upsertGoal(id: string, input: GoalBody, userId: string) {
         update: input,
         create: { ...input, id, userId },
     });
+    await invalidate(userId, "goals");
 
     return { goal, created: !existed };
 }
@@ -39,4 +44,6 @@ export async function deleteGoal(id: string, userId: string) {
     });
 
     if (count === 0) throw new NotFoundError("Goal not found");
+
+    await invalidate(userId, "goals");
 }

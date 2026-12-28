@@ -169,3 +169,102 @@ export const categoryChartQuerySchema = z
     .object(chartQueryShape)
     .refine(rangeEndsTogether, rangeEndsTogetherError)
     .refine(rangeInOrder, rangeInOrderError);
+
+const decimalString = z.string().meta({
+    description: "DECIMAL serialised as a string.",
+    examples: ["1500.00"],
+});
+
+const listedAccountSchema = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    type: z.string(),
+    institution: z.string().nullable(),
+});
+
+const listedTransactionSchema = z.object({
+    id: z.uuid(),
+    accountId: z.uuid(),
+    name: z.string(),
+    type: transactionTypeSchema,
+    amount: decimalString,
+    category: transactionCategorySchema,
+    paymentMethod: paymentMethodSchema,
+    date: z.string().meta({ format: "date-time" }),
+});
+
+const percentChange = decimalString.nullable().meta({
+    description:
+        "Change against the previous month, as a ratio. Null unless one month is shown and there is a non-zero baseline.",
+    examples: ["0.25"],
+});
+
+/** What GET /api/transactions returns. */
+export const transactionsPageResponseSchema = z.object({
+    accounts: z.array(listedAccountSchema),
+    transactions: z.array(
+        listedTransactionSchema.extend({
+            receivingAccountId: z.uuid().nullable(),
+            recurrentTransactionId: z.uuid().nullable(),
+        })
+    ),
+    summary: z.object({
+        earnings: decimalString,
+        expenses: decimalString,
+        total: decimalString,
+        earningsChange: percentChange,
+        expensesChange: percentChange,
+        totalChange: percentChange,
+    }),
+});
+
+/** What GET /api/dashboard/line-chart returns. */
+export const lineChartResponseSchema = z.object({
+    chartTransactions: z
+        .array(
+            z.object({
+                month: z.string().meta({
+                    format: "date-time",
+                    description: "Start of the bucket: a month, or a day when rangeType is DAILY.",
+                }),
+                income: decimalString,
+                expenses: decimalString,
+                total: decimalString,
+            })
+        )
+        .meta({ description: "Oldest first. Periods without transactions are absent." }),
+});
+
+/** What GET /api/dashboard/category-chart returns. */
+export const categoryChartResponseSchema = z.object({
+    categories: z.array(
+        z.object({
+            category: transactionCategorySchema,
+            _sum: z.object({ amount: decimalString.nullable() }),
+        })
+    ),
+    percentagePerCategory: z.array(
+        z.object({
+            categoryName: transactionCategorySchema,
+            categoryPercentage: decimalString.meta({
+                description: "Share of the period's expenses, from 0 to 1.",
+                examples: ["0.4"],
+            }),
+        })
+    ),
+});
+
+/** What GET /api/dashboard returns: both charts on their default periods, and more. */
+export const dashboardResponseSchema = z.object({
+    accounts: z.array(listedAccountSchema.extend({ balance: decimalString })),
+    ...lineChartResponseSchema.shape,
+    ...categoryChartResponseSchema.shape,
+    currentMonthEarnings: decimalString,
+    currentMonthExpenses: decimalString,
+    pendingRecurrentExpenses: z.number().int().meta({
+        description: "Recurrent expenses still to fall due this month.",
+    }),
+    transactions: z
+        .array(listedTransactionSchema)
+        .meta({ description: "The 10 most recent." }),
+});

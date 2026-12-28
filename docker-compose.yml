@@ -18,7 +18,9 @@ services:
           - --maxmemory
           - 256mb
           - --maxmemory-policy
-          - noeviction
+          - volatile-lru
+          - --appendonly
+          - 'yes'
 
       ports:
           - '127.0.0.1:6379:6379'
@@ -30,8 +32,6 @@ services:
           timeout: 5s
           retries: 5
 
-      environment:
-          - REDIS_ARGS=--requirepass your_password_here --appendonly yes
       restart: unless-stopped
 
 volumes:

@@ -54,3 +54,50 @@ export const calendarEventResponseSchema = calendarEventWireSchema.extend({
     startDate: wireTimestamp,
     endDate: wireTimestamp,
 });
+
+/** What GET /api/calendar returns. */
+export const calendarMonthResponseSchema = z.object({
+    month: z.string().meta({ examples: ["2026-10"] }),
+    gridStart: wireTimestamp.meta({ description: "The Monday the visible grid starts on." }),
+    gridEnd: wireTimestamp.meta({ description: "Exclusive: the day after the grid's last Sunday." }),
+    transactions: z
+        .record(
+            z.string(),
+            z.object({
+                total: z.string(),
+                transactions: z.array(
+                    z.object({
+                        id: z.string().meta({
+                            description: 'A uuid, or "projected:<ruleId>:<date>" for an upcoming recurrence.',
+                        }),
+                        name: z.string(),
+                        date: wireTimestamp,
+                        amount: z.string(),
+                        type: z.string(),
+                        category: z.string(),
+                        paymentMethod: z.string(),
+                        accountId: z.uuid(),
+                        accountName: z.string(),
+                        recurrentTransactionId: z.uuid().nullable(),
+                        frequency: z.string().nullable(),
+                        projected: z.boolean(),
+                    })
+                ),
+            })
+        )
+        .meta({ description: 'Keyed by day, "YYYY-MM-DD". Covers the month itself.' }),
+    events: z
+        .array(calendarEventResponseSchema)
+        .meta({ description: "Events overlapping the visible grid." }),
+    goals: z
+        .array(
+            z.object({
+                id: z.uuid(),
+                name: z.string(),
+                color: z.string(),
+                start: wireTimestamp,
+                end: wireTimestamp,
+            })
+        )
+        .meta({ description: "Active goals with a deadline, from creation to deadline." }),
+});

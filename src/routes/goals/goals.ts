@@ -7,6 +7,8 @@ import {
     upsertGoal,
 } from "../../services/goals/goals";
 import { getGoalById, getGoals } from "../../services/goals/get-goals";
+import { sendCached } from "../../services/shared/cache";
+import { today } from "../../../lib/dates";
 
 export const goalsRoutes = Router();
 
@@ -14,7 +16,11 @@ goalsRoutes.get("/", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
 
-        res.json(await getGoals(userId));
+        await sendCached(
+            res,
+            { userId, name: "goals", variant: { day: today() }, scopes: ["goals", "tx"] },
+            () => getGoals(userId)
+        );
     } catch (error) {
         next(error);
     }
@@ -25,7 +31,11 @@ goalsRoutes.get("/:id", async (req, res, next) => {
         const userId = await requireUserId(req);
         const id = parseId(req);
 
-        res.json(await getGoalById(id, userId));
+        await sendCached(
+            res,
+            { userId, name: "goal", variant: { id, day: today() }, scopes: ["goals", "tx"] },
+            () => getGoalById(id, userId)
+        );
     } catch (error) {
         next(error);
     }

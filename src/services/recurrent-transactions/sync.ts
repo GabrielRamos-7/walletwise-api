@@ -3,6 +3,7 @@ import { today } from "../../../lib/dates";
 import type { TransactionType } from "@generated/prisma/enums";
 import { applyBalanceLegs, balanceLegs } from "../shared/shared";
 import { dueOccurrences } from "./schedule";
+import { invalidate, transactionScopes } from "../shared/cache";
 
 /** What a rule's type becomes on the rows it generates. */
 function generatedType(type: TransactionType): TransactionType {
@@ -43,7 +44,7 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
 
         if (!newest) continue;
 
-        await prisma.$transaction(async (tx) => {
+        const generated = await prisma.$transaction(async (tx) => {
             // Compare-and-set on the cursor: two requests racing on the same
             // rule both match the old value, but only the first update still
             // matches once it commits, so the loser generates nothing.
@@ -52,7 +53,7 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
                 data: { lastGeneratedDate: newest },
             });
 
-            if (count === 0) return;
+            if (count === 0) return false;
 
             const rows = due.map((date) => ({
                 userId,
@@ -69,6 +70,12 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
             await tx.transaction.createMany({ data: rows });
 
             await applyBalanceLegs(tx, rows.flatMap(balanceLegs));
+
+            return true;
         });
+
+        if (generated) {
+            await invalidate(userId, "recurrent", ...transactionScopes(due));
+        }
     }
 }

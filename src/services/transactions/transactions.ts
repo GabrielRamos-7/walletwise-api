@@ -10,23 +10,19 @@ import {
     negateLegs,
 } from "../shared/shared";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
-import redisClient from "../../../lib/redis";
+import { invalidate, transactionScopes } from "../shared/cache";
 
 export async function listTransactions(userId: string) {
     await syncRecurrentTransactions(userId);
 
-    const result = await prisma.transaction.findMany({
+    return prisma.transaction.findMany({
         where: { userId },
         orderBy: { date: "desc" },
     });
-
-    redisClient.setEx(`transactions:${userId}`, 3600, JSON.stringify(result));
-
-    return result
 }
 
 export async function createTransaction(input: TransactionBody, userId: string) {
-    return prisma.$transaction(async (tx) => {
+    const created = await prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
         if (input.receivingAccountId) {
             await assertAccountOwned(input.receivingAccountId, userId, tx);
@@ -41,6 +37,10 @@ export async function createTransaction(input: TransactionBody, userId: string) 
 
         return transaction;
     });
+
+    await invalidate(userId, ...transactionScopes([created.date]));
+
+    return created;
 }
 
 export async function upsertTransaction(
@@ -48,7 +48,7 @@ export async function upsertTransaction(
     input: TransactionBody,
     userId: string
 ) {
-    return prisma.$transaction(async (tx) => {
+    const { previousDate, ...result } = await prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);
         if (input.receivingAccountId) {
             await assertAccountOwned(input.receivingAccountId, userId, tx);
@@ -62,6 +62,7 @@ export async function upsertTransaction(
                 receivingAccountId: true,
                 type: true,
                 amount: true,
+                date: true,
             },
         });
 
@@ -83,13 +84,18 @@ export async function upsertTransaction(
             ...balanceLegs(input),
         ]);
 
-        return { transaction, created: !existing };
+        return { transaction, created: !existing, previousDate: existing?.date };
     });
-        
+
+    // An edit can move a row between months, which makes both stale.
+    const dates = [result.transaction.date, ...(previousDate ? [previousDate] : [])];
+    await invalidate(userId, ...transactionScopes(dates));
+
+    return result;
 }
 
 export async function deleteTransaction(id: string, userId: string) {
-    await prisma.$transaction(async (tx) => {
+    const deletedDate = await prisma.$transaction(async (tx) => {
         const existing = await tx.transaction.findFirst({
             where: { id, userId },
             select: {
@@ -97,6 +103,7 @@ export async function deleteTransaction(id: string, userId: string) {
                 receivingAccountId: true,
                 type: true,
                 amount: true,
+                date: true,
             },
         });
 
@@ -105,5 +112,9 @@ export async function deleteTransaction(id: string, userId: string) {
         await tx.transaction.delete({ where: { id } });
 
         await applyBalanceLegs(tx, negateLegs(balanceLegs(existing)));
+
+        return existing.date;
     });
+
+    await invalidate(userId, ...transactionScopes([deletedDate]));
 }

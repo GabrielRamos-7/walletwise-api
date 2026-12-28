@@ -2,6 +2,7 @@ import { prisma } from "../../../lib/prisma";
 import { NotFoundError } from "../../errors";
 import type { AccountBody } from "../../schemas";
 import { assertUpsertAllowed } from "../shared/shared";
+import { invalidate } from "../shared/cache";
 
 export function listAccounts(userId: string) {
     return prisma.financialAccount.findMany({
@@ -10,10 +11,13 @@ export function listAccounts(userId: string) {
     });
 }
 
-export function createAccount(input: AccountBody, userId: string) {
-    return prisma.financialAccount.create({
+export async function createAccount(input: AccountBody, userId: string) {
+    const account = await prisma.financialAccount.create({
         data: { ...input, userId },
     });
+    await invalidate(userId, "accounts");
+
+    return account;
 }
 
 export async function upsertAccount(
@@ -37,6 +41,7 @@ export async function upsertAccount(
         update: input,
         create: { ...input, id, userId },
     });
+    await invalidate(userId, "accounts");
 
     return { account, created: !existed };
 }
@@ -47,4 +52,7 @@ export async function deleteAccount(id: string, userId: string) {
     });
 
     if (count === 0) throw new NotFoundError("Account not found");
+
+    // Its transactions and recurrences go with it.
+    await invalidate(userId, "all");
 }

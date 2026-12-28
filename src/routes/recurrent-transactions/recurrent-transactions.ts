@@ -13,6 +13,9 @@ import {
     setRecurrentTransactionActive,
     upsertRecurrentTransaction,
 } from "../../services/recurrent-transactions/recurrent-transactions";
+import { syncRecurrentTransactions } from "../../services/recurrent-transactions/sync";
+import { sendCached } from "../../services/shared/cache";
+import { today } from "../../../lib/dates";
 
 export const recurrentTransactionsRoutes = Router();
 
@@ -20,7 +23,13 @@ recurrentTransactionsRoutes.get("/", async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
 
-        res.json(await listRecurrentTransactions(userId));
+        // Before the lookup: a recurrence falling due invalidates the entry.
+        await syncRecurrentTransactions(userId);
+        await sendCached(
+            res,
+            { userId, name: "recurrences", variant: { day: today() }, scopes: ["recurrent", "tx"] },
+            () => listRecurrentTransactions(userId)
+        );
     } catch (error) {
         next(error);
     }
@@ -31,7 +40,12 @@ recurrentTransactionsRoutes.get("/:id", async (req, res, next) => {
         const userId = await requireUserId(req);
         const id = parseId(req);
 
-        res.json(await getRecurrentTransactionById(id, userId));
+        await syncRecurrentTransactions(userId, id);
+        await sendCached(
+            res,
+            { userId, name: "recurrence", variant: { id, day: today() }, scopes: ["recurrent", "tx"] },
+            () => getRecurrentTransactionById(id, userId)
+        );
     } catch (error) {
         next(error);
     }

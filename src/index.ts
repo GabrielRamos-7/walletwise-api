@@ -14,6 +14,7 @@ import { dashboardRoute } from "./routes/dashboard/dashboard";
 import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 import { aiRoutes } from "./routes/ai/ai";
+import { handleShutdown } from "../lib/shutdown";
 
 
 
@@ -73,6 +74,8 @@ app.use("/api/ai", aiRoutes)
 app.use(errorHandler);
 
 const PORT = process.env.PORT
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`App listening on port: ${PORT}...`);
 });
+
+handleShutdown(server);

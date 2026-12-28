@@ -12,6 +12,7 @@ import {
     occurrencesBetween,
 } from "./schedule";
 import { syncRecurrentTransactions } from "./sync";
+import { invalidate } from "../shared/cache";
 
 const { Decimal } = Prisma;
 type Decimal = Prisma.Decimal;
@@ -167,6 +168,7 @@ export async function createRecurrentTransaction(
     const rule = await prisma.recurrentTransaction.create({
         data: { ...toData(input), userId },
     });
+    await invalidate(userId, "recurrent");
 
     return getRecurrentTransactionById(rule.id, userId);
 }
@@ -200,6 +202,7 @@ export async function upsertRecurrentTransaction(
         update: toData(input),
         create: { ...toData(input), id, userId },
     });
+    await invalidate(userId, "recurrent");
 
     return {
         recurrentTransaction: await getRecurrentTransactionById(id, userId),
@@ -237,6 +240,7 @@ export async function setRecurrentTransactionActive(
         where: { id },
         data: { active, lastGeneratedDate },
     });
+    await invalidate(userId, "recurrent");
 
     return getRecurrentTransactionById(id, userId);
 }
@@ -251,4 +255,7 @@ export async function deleteRecurrentTransaction(id: string, userId: string) {
     });
 
     if (count === 0) throw new NotFoundError("Recurrent transaction not found");
+
+    // The rows it generated lose their link, in months not known here.
+    await invalidate(userId, "all");
 }

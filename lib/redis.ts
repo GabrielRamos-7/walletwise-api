@@ -12,7 +12,9 @@ const redisClient = createClient({
 
 redisClient.on('error', err => console.log('Redis Client Error', err));
 
-await redisClient.connect();
+// Not awaited: the API starts, and serves from the database, with Redis down.
+// The client keeps retrying on its own.
+redisClient.connect().catch(err => console.log('Redis Client Error', err));
 
 export default redisClient;
 
