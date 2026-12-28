@@ -16,6 +16,7 @@ import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/rec
 import { aiRoutes } from "./routes/ai/ai";
 
 
+
 const app = express();
 
 
