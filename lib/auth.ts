@@ -25,6 +25,11 @@ const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
 export const auth = betterAuth({
     // The auth endpoints are merged into this project's own OpenAPI document
     // and served at /docs, so the plugin's built-in reference page is off.
+    rateLimit: {
+        window: 10, // time window in seconds
+        max: 100, // max requests in the window
+        enabled: true
+    },
     plugins: [
         openAPI({ disableDefaultReference: true }),
         // Email verification and password reset both use a 6-digit code
