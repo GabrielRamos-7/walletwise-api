@@ -9,6 +9,7 @@ import { transactionsRoutes } from "./routes/transactions/transactions";
 import { accountsRoutes } from "./routes/accounts/accounts";
 import { goalsRoutes } from "./routes/goals/goals";
 import { errorHandler } from "./middleware/errorHandler";
+import { rateLimitMiddleware } from "./middleware/rate-limit.middleware";
 import { buildOpenApiDocument } from "./openapi";
 import { dashboardRoute } from "./routes/dashboard/dashboard";
 import { calendarRouter } from "./routes/calendar/calendar";
@@ -61,6 +62,7 @@ if (process.env.NODE_ENV !== "production") {
 // After express.json(): body parsing resumes from stream callbacks, which
 // would drop a scope opened before it.
 app.use(timeZoneScope);
+app.use("/api", rateLimitMiddleware);
 app.use("/api/transactions", transactionsRoutes);
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/goals", goalsRoutes);

@@ -16,7 +16,7 @@ redisClient.on('error', err => console.log('Redis Client Error', err));
 // The client keeps retrying on its own.
 redisClient.connect().catch(err => console.log('Redis Client Error', err));
 
-export default redisClient;
+export { redisClient };
 
 
 

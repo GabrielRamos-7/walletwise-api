@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prisma } from "./prisma";
-import redisClient from "./redis";
+import {redisClient} from "./redis/redis";
 
 /** How long running requests get to finish before they are cut off. */
 const DRAIN_TIMEOUT_MS = 10_000;

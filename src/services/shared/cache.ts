@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Response } from "express";
-import redisClient from "../../../lib/redis";
+import {redisClient} from "../../../lib/redis/redis";
 
 /**
  * Per-user cache of GET response bodies.

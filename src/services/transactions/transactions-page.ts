@@ -4,7 +4,6 @@ import { parseIsoDay, utcDay } from "../../../lib/dates";
 import type { Transaction } from "@generated/prisma/browser";
 import { listAccounts } from "../accounts/accounts";
 import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
-import redisClient from "../../../lib/redis";
 
 type input = {
     month: string,
