@@ -28,3 +28,10 @@ export class ValidationError extends AppError {
         this.issues = issues;
     }
 }
+
+/** The user's plan does not allow this; upgrading would. */
+export class PlanLimitError extends AppError {
+    constructor(message: string) {
+        super(message, 403);
+    }
+}

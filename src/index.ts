@@ -15,6 +15,7 @@ import { dashboardRoute } from "./routes/dashboard/dashboard";
 import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 import { aiRoutes } from "./routes/ai/ai";
+import { planRoutes } from "./routes/plan/plan";
 import { handleShutdown } from "../lib/shutdown";
 
 
@@ -70,6 +71,7 @@ app.use("/api/dashboard", dashboardRoute)
 app.use("/api/calendar", calendarRouter)
 app.use("/api/recurrent-transactions", recurrentTransactionsRoutes)
 app.use("/api/ai", aiRoutes)
+app.use("/api/plan", planRoutes)
 
 
 // Error Middleware

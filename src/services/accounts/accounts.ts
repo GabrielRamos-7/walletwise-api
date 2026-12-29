@@ -3,6 +3,7 @@ import { NotFoundError } from "../../errors";
 import type { AccountBody } from "../../schemas";
 import { assertUpsertAllowed } from "../shared/shared";
 import { invalidate } from "../shared/cache";
+import { assertCanCreateAccount } from "../shared/plan";
 
 export function listAccounts(userId: string) {
     return prisma.financialAccount.findMany({
@@ -12,6 +13,7 @@ export function listAccounts(userId: string) {
 }
 
 export async function createAccount(input: AccountBody, userId: string) {
+    await assertCanCreateAccount(userId);
     const account = await prisma.financialAccount.create({
         data: { ...input, userId },
     });
@@ -35,6 +37,8 @@ export async function upsertAccount(
         userId,
         "Account not found"
     );
+
+    if (!existed) await assertCanCreateAccount(userId);
 
     const account = await prisma.financialAccount.upsert({
         where: { id },

@@ -12,6 +12,7 @@ import {
     occurrencesBetween,
 } from "./schedule";
 import { syncRecurrentTransactions } from "./sync";
+import { assertCanCreateRecurrentTransaction } from "../shared/plan";
 import { invalidate } from "../shared/cache";
 
 const { Decimal } = Prisma;
@@ -164,6 +165,7 @@ export async function createRecurrentTransaction(
     userId: string
 ) {
     await assertAccountOwned(input.accountId, userId);
+    await assertCanCreateRecurrentTransaction(userId);
 
     const rule = await prisma.recurrentTransaction.create({
         data: { ...toData(input), userId },
@@ -196,6 +198,8 @@ export async function upsertRecurrentTransaction(
         userId,
         "Recurrent transaction not found"
     );
+
+    if (!existed) await assertCanCreateRecurrentTransaction(userId);
 
     await prisma.recurrentTransaction.upsert({
         where: { id },

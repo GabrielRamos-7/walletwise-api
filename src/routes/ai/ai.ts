@@ -8,6 +8,7 @@ import { SYSTEM_PROMPT } from "./system-prompt";
 import { createTools } from "./tools";
 import { prisma } from "../../../lib/prisma";
 import { NotFoundError } from "../../errors";
+import { assertCanSendAiMessage } from "../../services/shared/plan";
 import { invalidate, sendCached } from "../../services/shared/cache";
 
 export const aiRoutes = Router();
@@ -164,6 +165,8 @@ aiRoutes.post("/sendmessage", async (req, res, next) => {
         userId = await requireUserId(req);
         const body = parseWith(aiMessageSchema, req.body);
         message = body.message;
+
+        await assertCanSendAiMessage(userId);
 
         // One transaction: no empty conversation if a message fails to save.
         const saved = await prisma.$transaction(async (tx) => {
