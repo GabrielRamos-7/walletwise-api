@@ -70,3 +70,10 @@ export async function deleteNotification(id: string, userId: string) {
 
     if (count === 0) throw new NotFoundError(NOT_FOUND);
 }
+
+export async function markAllNotificationsRead(userId: string) {
+    await prisma.notification.updateMany({
+        where: { userId, readAt: null },
+        data: { readAt: new Date() },
+    });
+}

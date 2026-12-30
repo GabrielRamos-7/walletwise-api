@@ -9,6 +9,7 @@ import {
     deleteNotification,
     getNotificationById,
     listNotifications,
+    markAllNotificationsRead,
     setNotificationRead,
     upsertNotification,
 } from "../../services/notifications/notifications";
@@ -57,6 +58,18 @@ notificationsRoutes.put("/:id", async (req, res, next) => {
         const { notification, created } = await upsertNotification(id, body, userId);
 
         res.status(created ? 201 : 200).json(notification);
+    } catch (error) {
+        next(error);
+    }
+});
+
+notificationsRoutes.patch("/read", async (req, res, next) => {
+    try {
+        const userId = await requireUserId(req);
+
+        await markAllNotificationsRead(userId);
+
+        res.status(204).send();
     } catch (error) {
         next(error);
     }

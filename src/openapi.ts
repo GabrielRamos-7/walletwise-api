@@ -325,6 +325,14 @@ const conversationNotFound = "Conversation not found, or owned by another user";
 
 /** Routes outside the CRUD shape `crudPaths` generates. */
 const extraPaths = {
+    "/api/notifications/read": {
+        patch: {
+            tags: ["Notifications"],
+            summary: "Mark all of the session user's notifications as read",
+            security,
+            responses: { 204: { description: "Marked" }, 401: unauthorized },
+        },
+    },
     "/api/notifications/{id}/read": {
         patch: {
             tags: ["Notifications"],
