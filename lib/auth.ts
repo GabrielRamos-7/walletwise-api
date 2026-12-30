@@ -22,6 +22,9 @@ const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
     "/change-password": "newPassword",
 };
 
+/** How long a verification or reset code works, in seconds. */
+const OTP_EXPIRES_IN = 600;
+
 export const auth = betterAuth({
     // The auth endpoints are merged into this project's own OpenAPI document
     // and served at /docs, so the plugin's built-in reference page is off.
@@ -36,7 +39,7 @@ export const auth = betterAuth({
         // (the reset design asks for a code, not a link).
         emailOTP({
             otpLength: 6,
-            expiresIn: 600,
+            expiresIn: OTP_EXPIRES_IN,
             allowedAttempts: 5,
             storeOTP: "hashed",
             disableSignUp: true,
@@ -47,7 +50,7 @@ export const auth = betterAuth({
                     : type === "forget-password" ? passwordResetCodeEmail(otp)
                     : null;
                 // Not awaited, so response time doesn't reveal whether the account exists.
-                if (template) void sendEmail({ to: email, ...template });
+                if (template) void sendEmail({ to: email, ...template }, { expiresInSeconds: OTP_EXPIRES_IN });
             },
         }),
         stripe({

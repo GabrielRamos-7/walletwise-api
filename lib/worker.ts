@@ -1,7 +1,7 @@
 import { registerSchedulers } from "./queues/schedulers";
-import "./workers/notification.worker"
 import notificationWorker from "./workers/notification.worker";
 import transactionWorker from "./workers/recurring.transactions.worker";
+import emailWorker from "./workers/email.worker";
 
 console.log("Background workers started");
 
@@ -18,6 +18,8 @@ async function shutdown() {
 
   await Promise.all([
     notificationWorker.close(),
+    transactionWorker.close(),
+    emailWorker.close(),
   ]);
 
   process.exit(0);

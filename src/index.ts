@@ -23,6 +23,8 @@ import { ExpressAdapter } from "@bull-board/express";
 import { createBullBoard } from "@bull-board/api";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { recurringTransactionQueue } from "../lib/queues/recurring.transactions.queue";
+import { emailQueue } from "../lib/queues/email.queue";
+import { localOnly } from "./middleware/local-only";
 
 
 
@@ -64,21 +66,6 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 
-const serverAdapter = new ExpressAdapter();
-
-serverAdapter.setBasePath("/admin/queues");
-
-createBullBoard({
-  queues: [
-    new BullMQAdapter(notificationQueue),
-    new BullMQAdapter(recurringTransactionQueue)
-  ],
-  serverAdapter,
-});
-
-
-
-
 //Routes
 // After express.json(): body parsing resumes from stream callbacks, which
 // would drop a scope opened before it.
@@ -93,7 +80,25 @@ app.use("/api/recurrent-transactions", recurrentTransactionsRoutes)
 app.use("/api/ai", aiRoutes)
 app.use("/api/plan", planRoutes)
 app.use("/api/notifications", notificationsRoutes)
-app.use("/admin/queues", serverAdapter.getRouter());
+
+// The queue dashboard has no login and shows job data, email codes included:
+// development only, and only from this machine.
+if (process.env.NODE_ENV !== "production") {
+  const serverAdapter = new ExpressAdapter();
+  serverAdapter.setBasePath("/admin/queues");
+
+  createBullBoard({
+    queues: [
+      new BullMQAdapter(notificationQueue),
+      new BullMQAdapter(recurringTransactionQueue),
+      new BullMQAdapter(emailQueue),
+    ],
+    serverAdapter,
+  });
+
+  app.use("/admin/queues", localOnly, serverAdapter.getRouter());
+}
+
 // Error Middleware
 app.use(errorHandler);
 
