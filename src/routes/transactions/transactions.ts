@@ -4,7 +4,6 @@ import { parseId, parseWith, requireUserId } from "../helpers";
 import {
     createTransaction,
     deleteTransaction,
-    listTransactions,
     upsertTransaction,
 } from "../../services/transactions/transactions";
 import { getTransactionsQuery } from "../../services/transactions/transactions-page";
@@ -47,16 +46,6 @@ transactionsRoutes.get('/', async (req,res,next)=>{
     }
 })
 
-
-transactionsRoutes.get("/listAll", async (req, res, next) => {
-    try {
-        const userId = await requireUserId(req);
-
-        res.json(await listTransactions(userId));
-    } catch (error) {
-        next(error);
-    }
-});
 
 transactionsRoutes.post("/", async (req, res, next) => {
     try {

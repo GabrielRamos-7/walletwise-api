@@ -11,13 +11,6 @@ import {
 } from "../shared/shared";
 import { invalidate, transactionScopes } from "../shared/cache";
 
-export async function listTransactions(userId: string) {
-    return prisma.transaction.findMany({
-        where: { userId },
-        orderBy: { date: "desc" },
-    });
-}
-
 export async function createTransaction(input: TransactionBody, userId: string) {
     const created = await prisma.$transaction(async (tx) => {
         await assertAccountOwned(input.accountId, userId, tx);

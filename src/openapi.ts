@@ -348,20 +348,6 @@ const extraPaths = {
             },
         },
     },
-    "/api/transactions/listAll": {
-        get: {
-            tags: ["Transactions"],
-            summary: "Every transaction, newest first",
-            security,
-            responses: {
-                200: {
-                    description: "OK",
-                    ...json(z.array(transactionResponseSchema)),
-                },
-                401: unauthorized,
-            },
-        },
-    },
     "/api/dashboard": {
         get: cachedGet({
             tag: "Dashboard",
