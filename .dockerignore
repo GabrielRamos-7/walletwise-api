@@ -1,0 +1,21 @@
+# Secrets come from the server's env files, never from the image
+.env*
+
+.git
+.gitignore
+.agents
+.claude
+.windsurf
+*.md
+skills-lock.json
+node_modules
+docker-compose.yml
+Dockerfile
+.dockerignore
+deploy
+
+# Local only
+tmp
+tasks
+scripts
+prisma/seeds
