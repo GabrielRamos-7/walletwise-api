@@ -15,6 +15,18 @@ function generatedType(type: TransactionType): TransactionType {
     throw new Error(`Not a recurrent transaction type: ${type}`);
 }
 
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+/** The notification text for what a rule just posted. */
+function announcement(type: TransactionType, amount: string, occurrences: number) {
+    const noun = type === "RECURRENT_DEPOSIT" ? "receita" : "despesa";
+    const value = brl.format(Number(amount));
+
+    return occurrences === 1
+        ? `${noun === "receita" ? "Receita" : "Despesa"} recorrente de ${value} lançada.`
+        : `${occurrences} ${noun}s recorrentes de ${value} lançadas.`;
+}
+
 /**
  * Turns every occurrence that has come due into a real Transaction, moving
  * the account balance exactly as a hand-entered one would.
@@ -77,14 +89,10 @@ export async function syncRecurrentTransactions( ruleId?: string) {
         if (generated) {
             await invalidate(rule.userId, "recurrent", ...transactionScopes(due));
 
-            const message = rule.type === "RECURRENT_DEPOSIT"
-                ? `Has been deposited + ${rule.amount}`
-                : `Has been paid - ${rule.amount}`;
-
             await notificationQueue.add("transaction-created", {
                 userId: rule.userId,
                 title: rule.name,
-                message,
+                message: announcement(rule.type, rule.amount.toString(), due.length),
                 type: "RECURRENCE",
             });
         }

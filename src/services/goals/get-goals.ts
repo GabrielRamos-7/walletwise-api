@@ -1,5 +1,5 @@
 import { prisma } from "../../../lib/prisma";
-import { calendarDayOf, today } from "../../../lib/dates";
+import { calendarDayOf, today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import { NotFoundError } from "../../errors";
 
@@ -232,4 +232,38 @@ export async function getGoalById(id: string, userId: string) {
         completionPercentage,
         contributions,
     };
+}
+
+/**
+ * Every user's active goals whose deadline is exactly a week from today, and
+ * which still need money. For the daily reminder job, so not scoped to a user.
+ */
+export async function findGoalsEndingInAWeek() {
+    const day = today();
+    const inDays = (offset: number) =>
+        utcDay(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + offset);
+
+    const goals = await prisma.goal.findMany({
+        // A range, in case a deadline was stored with a time of day.
+        where: { status: "ACTIVE", deadline: { gte: inDays(DAYS_PER_WEEK), lt: inDays(DAYS_PER_WEEK + 1) } },
+    });
+    if (goals.length === 0) return [];
+
+    const contributed = await prisma.transaction.groupBy({
+        by: ["goalId"],
+        where: { goalId: { in: goals.map((goal) => goal.id) } },
+        _sum: { amount: true },
+    });
+    const sums = new Map(contributed.map((row) => [row.goalId, row._sum.amount]));
+
+    return goals.flatMap((goal) => {
+        const remaining = remainingAmount({
+            ...goal,
+            currentAmount: currentAmountOf(goal, new Decimal(sums.get(goal.id) ?? 0)),
+        });
+
+        return remaining.isZero()
+            ? []
+            : [{ id: goal.id, userId: goal.userId, name: goal.name, deadline: goal.deadline!, remaining }];
+    });
 }
