@@ -2,7 +2,6 @@ import { prisma } from "../../../lib/prisma";
 import { today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import { listAccounts } from "../accounts/accounts";
-import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 import { occurrencesBetween } from "../recurrent-transactions/schedule";
 import { queryLineChart } from "./line-chart";
 import { queryCategoryChart } from "./category-chart";
@@ -27,9 +26,6 @@ export async function getDashboardData(query: input, userId: string) {
     const day = today()
     const currentMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth(), 1)
     const nextMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)
-
-    // Before any read, so due recurrences count in the balances and charts.
-    await syncRecurrentTransactions(userId)
 
     const [accounts,{ chartTransactions },{ categories, percentagePerCategory },transactions,currentMonthTotals,recurrentExpenseRules] = await Promise.all([
         listAccounts(userId),
@@ -83,7 +79,7 @@ export async function getDashboardData(query: input, userId: string) {
     /*
      * Recurrent expenses still to be paid this month: occurrences of active
      * rules that fall later in the month and have not been generated yet. The
-     * sync above already turned everything up to today into rows, so the
+     * worker's sync already turned everything up to today into rows, so the
      * cursor check only guards against a rule generated ahead of the day.
      */
     const tomorrow = utcDay(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + 1)

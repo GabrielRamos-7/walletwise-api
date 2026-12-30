@@ -2,7 +2,6 @@ import { prisma } from "../../../lib/prisma";
 import { today as todayDate } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
 import type { RecurrenceFrequency, TransactionType } from "@generated/prisma/enums";
-import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 import { occurrencesBetween } from "../recurrent-transactions/schedule";
 import { toEventResponse } from "./events";
 
@@ -73,8 +72,6 @@ function signedAmount(transaction: { type: string; amount: Decimal }) {
  */
 export async function getCalendarData(query: { month: string; }, userId: string) {
     const { monthStart, nextMonthStart, gridStart, gridEnd } = calendarRange(query.month)
-
-    await syncRecurrentTransactions(userId)
 
     // The user's day; the UTC one is already tomorrow by evening west of GMT.
     const today = todayDate()

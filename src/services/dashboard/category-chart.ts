@@ -1,7 +1,6 @@
 import { prisma } from "../../../lib/prisma";
 import { parseIsoDay, today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
-import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 
 const { Decimal } = Prisma;
 type Decimal = Prisma.Decimal;
@@ -20,7 +19,7 @@ type percentagesPerCategory = {
 }
 
 /**
- * The query alone, for callers that already ran the recurrence sync.
+ * The query alone, for the dashboard page.
  */
 export async function queryCategoryChart(query: input, userId: string) {
     const { month, accountId, rangeStartDate, rangeEndDate } = query
@@ -75,8 +74,5 @@ export async function queryCategoryChart(query: input, userId: string) {
 }
 
 export async function getCategoryChart(query: input, userId: string) {
-    // Before any read, so due recurrences count in the chart.
-    await syncRecurrentTransactions(userId)
-
     return queryCategoryChart(query, userId)
 }

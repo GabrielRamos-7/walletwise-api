@@ -5,7 +5,6 @@ import { getDashboardData } from "../../services/dashboard/dashboard-page";
 import { getLineChart } from "../../services/dashboard/line-chart";
 import { getCategoryChart } from "../../services/dashboard/category-chart";
 import { sendCached } from "../../services/shared/cache";
-import { syncRecurrentTransactions } from "../../services/recurrent-transactions/sync";
 import { today } from "../../../lib/dates";
 
 
@@ -26,7 +25,6 @@ dashboardRoute.get("/", async (req, res, next) => {
     const userId = await requireUserId(req);
     const query = parseWith(dashboardQuerySchema, req.query);
     // Before the lookup: a recurrence falling due invalidates the entry.
-    await syncRecurrentTransactions(userId);
     await sendCached(
       res,
       {
@@ -46,7 +44,6 @@ dashboardRoute.get("/line-chart", async (req, res, next) => {
     const userId = await requireUserId(req);
     const query = parseWith(lineChartQuerySchema, req.query);
     const { accountId, rangeType, rangeStartDate, rangeEndDate } = query;
-    await syncRecurrentTransactions(userId);
     await sendCached(
       res,
       {
@@ -66,7 +63,6 @@ dashboardRoute.get("/category-chart", async (req, res, next) => {
     const userId = await requireUserId(req);
     const query = parseWith(categoryChartQuerySchema, req.query);
     const { accountId, rangeStartDate, rangeEndDate } = query;
-    await syncRecurrentTransactions(userId);
     await sendCached(
       res,
       {

@@ -16,12 +16,17 @@ import { calendarRouter } from "./routes/calendar/calendar";
 import { recurrentTransactionsRoutes } from "./routes/recurrent-transactions/recurrent-transactions";
 import { aiRoutes } from "./routes/ai/ai";
 import { planRoutes } from "./routes/plan/plan";
+import { notificationsRoutes } from "./routes/notifications/notifications";
 import { handleShutdown } from "../lib/shutdown";
+import { notificationQueue } from "../lib/queues/notification.queue";
+import { ExpressAdapter } from "@bull-board/express";
+import { createBullBoard } from "@bull-board/api";
+import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
+import { recurringTransactionQueue } from "../lib/queues/recurring.transactions.queue";
 
 
 
 const app = express();
-
 
 //Cors
 app.use(
@@ -59,6 +64,21 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 
+const serverAdapter = new ExpressAdapter();
+
+serverAdapter.setBasePath("/admin/queues");
+
+createBullBoard({
+  queues: [
+    new BullMQAdapter(notificationQueue),
+    new BullMQAdapter(recurringTransactionQueue)
+  ],
+  serverAdapter,
+});
+
+
+
+
 //Routes
 // After express.json(): body parsing resumes from stream callbacks, which
 // would drop a scope opened before it.
@@ -72,8 +92,8 @@ app.use("/api/calendar", calendarRouter)
 app.use("/api/recurrent-transactions", recurrentTransactionsRoutes)
 app.use("/api/ai", aiRoutes)
 app.use("/api/plan", planRoutes)
-
-
+app.use("/api/notifications", notificationsRoutes)
+app.use("/admin/queues", serverAdapter.getRouter());
 // Error Middleware
 app.use(errorHandler);
 

@@ -1,6 +1,7 @@
-import { calendarDayOf, today } from "../../../lib/dates";
+import { today } from "../../../lib/dates";
 import { prisma } from "../../../lib/prisma";
 import { PlanLimitError } from "../../errors";
+import type { DbClient } from "./shared";
 
 export type Plan = "free" | "pro";
 
@@ -18,8 +19,8 @@ export const PLAN_LIMITS: Record<
  * id (Better Auth stripe plugin). A subscription set to cancel at period end
  * stays "active" until then, so it keeps Pro until it really ends.
  */
-export async function getPlan(userId: string): Promise<Plan> {
-    const subscription = await prisma.subscription.findFirst({
+export async function getPlan(userId: string, db: DbClient = prisma): Promise<Plan> {
+    const subscription = await db.subscription.findFirst({
         where: { referenceId: userId, status: { in: ["active", "trialing"] } },
         select: { id: true },
     });
@@ -53,21 +54,32 @@ export async function assertCanCreateRecurrentTransaction(userId: string) {
 
 /** Messages the user has sent today, in their own time zone. */
 export async function countAiMessagesToday(userId: string) {
-    // A day is at most 25h long; the filter below makes it exact.
-    const since = new Date(Date.now() - 36 * 60 * 60 * 1000);
-    const rows = await prisma.chatMessage.findMany({
-        where: { role: "USER", createdAt: { gte: since }, conversation: { userId } },
-        select: { createdAt: true },
+    const usage = await prisma.aiUsage.findUnique({
+        where: { userId_day: { userId, day: today() } },
+        select: { count: true },
     });
 
-    const day = today().getTime();
-    return rows.filter((row) => calendarDayOf(row.createdAt).getTime() === day).length;
+    return usage?.count ?? 0;
 }
 
-export async function assertCanSendAiMessage(userId: string) {
-    const limit = PLAN_LIMITS[await getPlan(userId)].aiMessagesPerDay;
+/**
+ * Takes one message from today's allowance, or throws. Check and increment are
+ * a single statement, so simultaneous sends cannot both take the last one.
+ * Pass the transaction that saves the message: if the save fails, the
+ * allowance is given back with it.
+ */
+export async function consumeAiMessage(userId: string, db: DbClient = prisma) {
+    const limit = PLAN_LIMITS[await getPlan(userId, db)].aiMessagesPerDay;
+    const day = today().toISOString().slice(0, 10);
 
-    if ((await countAiMessagesToday(userId)) >= limit) {
+    const rows = await db.$executeRaw`
+        INSERT INTO "ai_usage" ("userId", "day", "count")
+        VALUES (${userId}, ${day}::date, 1)
+        ON CONFLICT ("userId", "day") DO UPDATE SET "count" = "ai_usage"."count" + 1
+        WHERE "ai_usage"."count" < ${limit}
+    `;
+
+    if (rows === 0) {
         throw new PlanLimitError(
             `You have reached today's limit of ${limit} AI messages. It resets at midnight.`
         );

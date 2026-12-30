@@ -10,7 +10,6 @@ import {
 import { getTransactionsQuery } from "../../services/transactions/transactions-page";
 export const transactionsRoutes = Router();
 import { monthScope, sendCached, type Scope } from "../../services/shared/cache";
-import { syncRecurrentTransactions } from "../../services/recurrent-transactions/sync";
 import { utcDay } from "../../../lib/dates";
 
 transactionsRoutes.get('/', async (req,res,next)=>{
@@ -38,7 +37,6 @@ transactionsRoutes.get('/', async (req,res,next)=>{
         }
 
         // Before the lookup: a recurrence falling due invalidates the entry.
-        await syncRecurrentTransactions(userId)
         await sendCached(
             res,
             { userId, name: "transactions", variant: { month, monthsBack, financialAccountName }, scopes },

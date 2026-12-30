@@ -4,7 +4,6 @@ import { calendarEventBodySchema, calendarQuerySchema } from "../../schemas";
 import { getCalendarData } from "../../services/calendar/calendar";
 import { createEvent, deleteEvent, listEvents, upsertEvent } from "../../services/calendar/events";
 import { sendCached } from "../../services/shared/cache";
-import { syncRecurrentTransactions } from "../../services/recurrent-transactions/sync";
 import { today } from "../../../lib/dates";
 
 
@@ -14,8 +13,6 @@ calendarRouter.get('/', async (req, res, next) => {
     try {
         const userId = await requireUserId(req);
         const query = parseWith(calendarQuerySchema, req.query);
-        // Before the lookup: a recurrence falling due invalidates the entry.
-        await syncRecurrentTransactions(userId);
         await sendCached(
             res,
             {

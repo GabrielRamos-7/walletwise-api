@@ -93,3 +93,13 @@ export const GoalStatus = {
 } as const
 
 export type GoalStatus = (typeof GoalStatus)[keyof typeof GoalStatus]
+
+
+export const NotificationType = {
+  INFO: 'INFO',
+  TRANSACTION: 'TRANSACTION',
+  RECURRENCE: 'RECURRENCE',
+  GOAL: 'GOAL'
+} as const
+
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType]

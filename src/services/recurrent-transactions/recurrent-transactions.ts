@@ -56,8 +56,6 @@ function byNextOccurrence(
  * paused, or its transaction was deleted - either way it did not happen.
  */
 export async function listRecurrentTransactions(userId: string) {
-    await syncRecurrentTransactions(userId);
-
     const day = today();
     const monthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth(), 1);
     const nextMonthStart = utcDay(day.getUTCFullYear(), day.getUTCMonth() + 1, 1);
@@ -145,8 +143,6 @@ export async function listRecurrentTransactions(userId: string) {
 }
 
 export async function getRecurrentTransactionById(id: string, userId: string) {
-    await syncRecurrentTransactions(userId, id);
-
     const rule = await prisma.recurrentTransaction.findFirst({
         where: { id, userId },
     });
@@ -171,6 +167,8 @@ export async function createRecurrentTransaction(
         data: { ...toData(input), userId },
     });
     await invalidate(userId, "recurrent");
+
+    await syncRecurrentTransactions(rule.id);
 
     return getRecurrentTransactionById(rule.id, userId);
 }
@@ -207,6 +205,7 @@ export async function upsertRecurrentTransaction(
         create: { ...toData(input), id, userId },
     });
     await invalidate(userId, "recurrent");
+    await syncRecurrentTransactions(id);
 
     return {
         recurrentTransaction: await getRecurrentTransactionById(id, userId),
@@ -245,6 +244,7 @@ export async function setRecurrentTransactionActive(
         data: { active, lastGeneratedDate },
     });
     await invalidate(userId, "recurrent");
+    await syncRecurrentTransactions(id);
 
     return getRecurrentTransactionById(id, userId);
 }

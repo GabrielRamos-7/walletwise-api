@@ -77,3 +77,14 @@ export type Verification = Prisma.VerificationModel
  * 
  */
 export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model AiUsage
+ * AI messages sent per user per day. Kept apart from the messages themselves,
+ * so deleting a conversation does not give its messages back.
+ */
+export type AiUsage = Prisma.AiUsageModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

@@ -10,6 +10,10 @@ import {
     goalResponseSchema,
     goalSummaryResponseSchema,
     goalWireSchema,
+    notificationQuerySchema,
+    notificationReadSchema,
+    notificationResponseSchema,
+    notificationWireSchema,
     aiMessageSchema,
     calendarMonthResponseSchema,
     calendarQuerySchema,
@@ -294,12 +298,48 @@ const resources: Resource[] = [
         model: calendarEventResponseSchema.meta({ id: "CalendarEvent" }),
         notFound: "Event not found, or owned by another user",
     },
+    {
+        base: "/api/notifications",
+        tag: "Notifications",
+        noun: "notification",
+        plural: "notifications",
+        input: notificationWireSchema.meta({ id: "NotificationInput" }),
+        model: notificationResponseSchema.meta({ id: "Notification" }),
+        notFound: "Notification not found, or owned by another user",
+        listOperation: {
+            tags: ["Notifications"],
+            summary: "List the session user's notifications, newest first",
+            security,
+            requestParams: { query: notificationQuerySchema },
+            responses: {
+                200: { description: "OK", ...json(z.array(notificationResponseSchema)) },
+                400: badRequest,
+                401: unauthorized,
+            },
+        },
+        detailModel: notificationResponseSchema,
+    },
 ];
 
 const conversationNotFound = "Conversation not found, or owned by another user";
 
 /** Routes outside the CRUD shape `crudPaths` generates. */
 const extraPaths = {
+    "/api/notifications/{id}/read": {
+        patch: {
+            tags: ["Notifications"],
+            summary: "Mark a notification as read or unread",
+            security,
+            requestParams: idPath,
+            requestBody: json(notificationReadSchema),
+            responses: {
+                200: { description: "Updated", ...json(notificationResponseSchema) },
+                400: badRequest,
+                401: unauthorized,
+                404: notFound("Notification not found, or owned by another user"),
+            },
+        },
+    },
     "/api/transactions/listAll": {
         get: {
             tags: ["Transactions"],

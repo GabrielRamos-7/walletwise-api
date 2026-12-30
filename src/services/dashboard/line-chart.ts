@@ -1,7 +1,6 @@
 import { prisma } from "../../../lib/prisma";
 import { parseIsoDay, today, utcDay } from "../../../lib/dates";
 import { Prisma } from "@generated/prisma/client";
-import { syncRecurrentTransactions } from "../recurrent-transactions/sync";
 
 type Decimal = Prisma.Decimal;
 
@@ -35,7 +34,7 @@ type chartTransactions = {
 }
 
 /**
- * The query alone, for callers that already ran the recurrence sync.
+ * The query alone, for the dashboard page.
  */
 export async function queryLineChart(query: input, userId: string) {
     const { month, accountId, rangeType = "MONTHLY", rangeStartDate, rangeEndDate } = query
@@ -102,8 +101,5 @@ export async function queryLineChart(query: input, userId: string) {
 }
 
 export async function getLineChart(query: input, userId: string) {
-    // Before any read, so due recurrences count in the chart.
-    await syncRecurrentTransactions(userId)
-
     return queryLineChart(query, userId)
 }

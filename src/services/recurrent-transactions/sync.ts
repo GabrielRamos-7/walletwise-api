@@ -4,6 +4,8 @@ import type { TransactionType } from "@generated/prisma/enums";
 import { applyBalanceLegs, balanceLegs } from "../shared/shared";
 import { dueOccurrences } from "./schedule";
 import { invalidate, transactionScopes } from "../shared/cache";
+import { notificationQueue } from "../../../lib/queues/notification.queue";
+
 
 /** What a rule's type becomes on the rows it generates. */
 function generatedType(type: TransactionType): TransactionType {
@@ -17,31 +19,28 @@ function generatedType(type: TransactionType): TransactionType {
  * Turns every occurrence that has come due into a real Transaction, moving
  * the account balance exactly as a hand-entered one would.
  *
- * There is no scheduler: this runs at the start of every read that shows
- * transactions or balances, so whatever fell due since the last visit is
- * caught up on the next one - however long the gap.
+ * Run by the worker's scheduler (lib/queues/schedulers.ts) for every rule, so
+ * whatever fell due while it was down is caught up on the next run - however
+ * long the gap.
  *
  * Pass `ruleId` to sync a single rule, e.g. right after creating it.
  */
-export async function syncRecurrentTransactions(userId: string, ruleId?: string) {
+export async function syncRecurrentTransactions( ruleId?: string) {
     // The user's day, not the instant: against UTC-midnight occurrences, the
     // instant would make tomorrow's come due in the evening west of GMT.
     const day = today();
-
     const rules = await prisma.recurrentTransaction.findMany({
         where: {
-            userId,
             // A paused rule generates nothing until it is resumed.
             active: true,
             startDate: { lte: day },
             ...(ruleId ? { id: ruleId } : {}),
         },
     });
-
+    
     for (const rule of rules) {
         const due = dueOccurrences(rule, day);
         const newest = due.at(-1);
-
         if (!newest) continue;
 
         const generated = await prisma.$transaction(async (tx) => {
@@ -56,7 +55,7 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
             if (count === 0) return false;
 
             const rows = due.map((date) => ({
-                userId,
+                userId:rule.userId,
                 accountId: rule.accountId,
                 name: rule.name,
                 type: generatedType(rule.type),
@@ -74,8 +73,20 @@ export async function syncRecurrentTransactions(userId: string, ruleId?: string)
             return true;
         });
 
+        // Only the run that actually created the rows announces them.
         if (generated) {
-            await invalidate(userId, "recurrent", ...transactionScopes(due));
+            await invalidate(rule.userId, "recurrent", ...transactionScopes(due));
+
+            const message = rule.type === "RECURRENT_DEPOSIT"
+                ? `Has been deposited + ${rule.amount}`
+                : `Has been paid - ${rule.amount}`;
+
+            await notificationQueue.add("transaction-created", {
+                userId: rule.userId,
+                title: rule.name,
+                message,
+                type: "RECURRENCE",
+            });
         }
     }
 }
