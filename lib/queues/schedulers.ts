@@ -5,7 +5,7 @@ export async function registerSchedulers() {
   await recurringTransactionQueue.upsertJobScheduler(
     "recurring-transactions",
     {
-      every: 60_000, // Every minute
+      every: 3_600_000, // Every hour: recurrences fall due by day
     },
     {
       name: "sync-recurring",
