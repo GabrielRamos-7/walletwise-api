@@ -1,3 +1,4 @@
+import "../lib/env";
 import express from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "../lib/auth";
@@ -25,10 +26,20 @@ import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { recurringTransactionQueue } from "../lib/queues/recurring.transactions.queue";
 import { emailQueue } from "../lib/queues/email.queue";
 import { localOnly } from "./middleware/local-only";
+import { TRUSTED_PROXIES } from "../lib/trusted-proxies";
 
 
 
 const app = express();
+
+// `req.ip` is the visitor's, not the proxy's: the rate limiter counts by it.
+app.set("trust proxy", TRUSTED_PROXIES);
+
+// For the container's health check. Says only that the process answers: with
+// the database in it, a database blip would get a working API restarted.
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
 
 //Cors
 app.use(

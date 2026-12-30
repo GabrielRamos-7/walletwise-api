@@ -1,3 +1,4 @@
+import "./env";
 import { registerSchedulers } from "./queues/schedulers";
 import notificationWorker from "./workers/notification.worker";
 import transactionWorker from "./workers/recurring.transactions.worker";

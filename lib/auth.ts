@@ -11,6 +11,7 @@ import { prisma } from "./prisma";
 import { DEFAULT_TIME_ZONE, isTimeZone } from "./dates";
 import { sendEmail } from "./email";
 import { passwordResetCodeEmail, signUpAttemptEmail, verificationCodeEmail } from "./email-templates";
+import { TRUSTED_PROXIES } from "./trusted-proxies";
 import { checkPasswordPolicy, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./password-policy";
 import "dotenv/config"
 
@@ -32,6 +33,11 @@ export const auth = betterAuth({
         window: 10, // time window in seconds
         max: 100, // max requests in the window
         enabled: true
+    },
+    advanced: {
+        // Without it a header with two addresses is ignored, and everyone
+        // shares one rate limit.
+        ipAddress: { trustedProxies: TRUSTED_PROXIES },
     },
     plugins: [
         openAPI({ disableDefaultReference: true }),
