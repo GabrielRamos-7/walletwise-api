@@ -1,0 +1,184 @@
+# Wallet Wise in production, on Docker Swarm. Local development uses
+# ../docker-compose.yml instead.
+#
+# Needs api.env, web.env and db.env next to this file (see the .example ones),
+# and these variables in the shell. Swarm doesn't read a .env file by itself:
+#   DOMAIN, GHCR_OWNER (lowercase), API_TAG, WEB_TAG
+#
+#   docker stack deploy -c stack.yml --with-registry-auth walletwise
+#
+# APP_REPLICAS=0 starts only Postgres and Redis, to migrate before the app runs.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-restart: &restart
+  condition: any
+  delay: 5s
+
+# For what is reachable by visitors: the new version is up and healthy before
+# the old one stops, and a version that fails its health check is undone.
+x-update-app: &update-app
+  order: start-first
+  failure_action: rollback
+  monitor: 30s
+
+# For what must never run twice at once.
+x-update-single: &update-single
+  order: stop-first
+  failure_action: pause
+  monitor: 30s
+
+x-api-image: &api-image ghcr.io/${GHCR_OWNER:?}/walletwise-api:${API_TAG:?}
+
+# Wins over api.env.
+x-api-environment: &api-environment
+  NODE_ENV: production
+  PORT: "5000"
+  REDIS_URL: redis://ww-redis:6379
+  BETTER_AUTH_URL: https://${DOMAIN:?}
+  FRONTEND_URL: https://${DOMAIN:?}
+
+services:
+  ww-web:
+    image: ghcr.io/${GHCR_OWNER:?}/walletwise-web:${WEB_TAG:?}
+    env_file: web.env
+    environment:
+      API_INTERNAL_URL: http://ww-api:5000
+    networks: [private, traefik_public]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *logging
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
+      restart_policy: *restart
+      update_config: *update-app
+      rollback_config:
+        order: start-first
+      resources:
+        limits:
+          memory: 512M
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: traefik_public
+        # Swarm picks the container, as it knows at once when one is replaced.
+        # Traefik only looks every 15 seconds.
+        traefik.swarm.lbswarm: "true"
+        traefik.http.routers.walletwise-web.rule: Host(`${DOMAIN:?}`)
+        traefik.http.routers.walletwise-web.entrypoints: websecure
+        traefik.http.routers.walletwise-web.tls.certresolver: cloudflare
+        traefik.http.routers.walletwise-web.priority: "1"
+        traefik.http.services.walletwise-web.loadbalancer.server.port: "3000"
+
+  ww-api:
+    image: *api-image
+    env_file: api.env
+    environment: *api-environment
+    networks: [private, traefik_public]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    # It finishes open requests first, for up to 11 seconds.
+    stop_grace_period: 20s
+    logging: *logging
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
+      restart_policy: *restart
+      update_config: *update-app
+      rollback_config:
+        order: start-first
+      resources:
+        limits:
+          memory: 768M
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: traefik_public
+        traefik.swarm.lbswarm: "true"
+        traefik.http.routers.walletwise-api.rule: Host(`${DOMAIN:?}`) && PathPrefix(`/api/`)
+        traefik.http.routers.walletwise-api.entrypoints: websecure
+        traefik.http.routers.walletwise-api.tls.certresolver: cloudflare
+        traefik.http.routers.walletwise-api.priority: "100"
+        traefik.http.services.walletwise-api.loadbalancer.server.port: "5000"
+
+  ww-worker:
+    image: *api-image
+    command: ["node", "--import", "tsx", "lib/worker.ts"]
+    env_file: api.env
+    environment: *api-environment
+    networks: [private]
+    stop_grace_period: 30s
+    logging: *logging
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
+      restart_policy: *restart
+      update_config: *update-single
+      resources:
+        limits:
+          memory: 512M
+
+  ww-redis:
+    image: redis:8-alpine
+    # volatile-lru only evicts entries that expire, so never the queues.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    networks: [private]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+    deploy:
+      replicas: 1
+      restart_policy: *restart
+      update_config: *update-single
+      resources:
+        limits:
+          memory: 512M
+
+  ww-db:
+    image: postgres:19
+    env_file: db.env
+    networks: [private]
+    volumes:
+      # Not /var/lib/postgresql/data: that path is wrong from version 18 on.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # $$ is a plain $, read inside the container.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 60s
+    logging: *logging
+    deploy:
+      replicas: 1
+      restart_policy: *restart
+      update_config: *update-single
+      resources:
+        limits:
+          memory: 1G
+
+networks:
+  private:
+    driver: overlay
+    # So migrations can run in a one-off container.
+    attachable: true
+  traefik_public:
+    external: true
+
+volumes:
+  redis-data:
+  db-data:

@@ -1,4 +1,6 @@
 .env
+# Real values for deploy/stack.yml
+/deploy/*.env
 /src/generated/prisma
 CLAUDE.md
 
